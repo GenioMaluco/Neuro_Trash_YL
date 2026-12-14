@@ -66,7 +66,9 @@ from src.hitl_click_canvas import (
 SOURCE_CAMERA = "📷 Cámara Instalada (USB / CSI / OBS)"
 SOURCE_PHONE = "📱 Vínculo de Sitio Web / Teléfono (URL / VDO.Ninja)"
 SOURCE_HITL = "🖼️ Laboratorio e entrenamiento HITL"
-SOURCE_OPTIONS = [SOURCE_CAMERA, SOURCE_PHONE, SOURCE_HITL]
+SOURCE_SIMULATION = "🏭 Simulación Banda + Servo RPi + HITL"
+SOURCE_OPTIONS = [SOURCE_CAMERA, SOURCE_PHONE, SOURCE_HITL, SOURCE_SIMULATION]
+SIMULATION_HTML_PATH = Path(__file__).resolve().parent / "simulacion_gemelo_digital.html"
 from src.telemetry import EdgeTelemetryManager
 from src.visualizer import draw_hud
 
@@ -309,6 +311,24 @@ with st.sidebar:
         )
     st.markdown(badges_html, unsafe_allow_html=True)
 
+
+# ============================================================================
+# MODO 4: SIMULACIÓN GEMELO DIGITAL + BANDA + SERVO RASPBERRY PI + HITL
+# ============================================================================
+if source_type == SOURCE_SIMULATION:
+    _release_live_cap()
+    st.markdown("## 🏭 Simulación del Gemelo Digital: Banda Transportadora, ServoMotor RPi y Human-in-the-Loop")
+    st.caption(
+        "Visualización interactiva en tiempo real: detección óptica YOLOv8 → transporte en banda → "
+        "señal PWM en Raspberry Pi (`GPIO 18`) → ángulo del ServoMotor hacia cada carpeta destino → "
+        "acumulación y clasificación humana (HITL) con reentrenamiento del modelo."
+    )
+    if SIMULATION_HTML_PATH.exists():
+        sim_html = SIMULATION_HTML_PATH.read_text(encoding="utf-8")
+        st.components.v1.html(sim_html, height=1180, scrolling=True)
+    else:
+        st.error(f"No se encontró el archivo de simulación: `{SIMULATION_HTML_PATH}`.")
+    st.stop()
 
 # Inicializar y sincronizar parámetros del detector
 detector = get_cached_detector(detector_mode)

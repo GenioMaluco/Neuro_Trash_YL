@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neuro_Trash_YL | Simulación Gemelo Digital, Banda Transportadora, Servo RPi y HITL</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: #101726;
+      --panel-2: #151f33;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #00f5ff;
+      --pl: #FF1744;
+      --mt: #FF9100;
+      --pc: #FFEA00;
+      --or: #39FF14;
+      --gl: #00F5FF;
+      --dg: #7C4DFF;
+      --ni: #FF00E5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #111b30 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(16, 23, 38, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00f5ff22, #39ff1422);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.2);
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #f8fafc;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #39ff14;
+      box-shadow: 0 0 8px #39ff14;
+    }
+    .dot.paused { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .dot.alert { background: #ff00e5; box-shadow: 0 0 10px #ff00e5; animation: pulse 1.1s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 14px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Controls toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: rgba(0, 245, 255, 0.55);
+      background: #1c2942;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+      color: #041018;
+      border-color: #38bdf8;
+    }
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #38bdf8, #22d3ee);
+    }
+
+    button.hitl-btn {
+      background: rgba(255, 0, 229, 0.16);
+      border-color: rgba(255, 0, 229, 0.65);
+      color: #ffd6fb;
+    }
+    button.hitl-btn:hover:not(:disabled) {
+      background: rgba(255, 0, 229, 0.3);
+      box-shadow: 0 0 12px rgba(255, 0, 229, 0.35);
+    }
+
+    button.retrain-btn {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: #04150c;
+      border-color: #4ade80;
+    }
+    button.retrain-btn:hover:not(:disabled) {
+      box-shadow: 0 0 16px rgba(57, 255, 20, 0.35);
+    }
+
+    .spawn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: rgba(16, 23, 38, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .spawn-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .chip-btn {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      border-radius: 999px;
+      border-width: 1px;
+    }
+
+    .slider-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.75);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .slider-box input[type="range"] {
+      width: 82px;
+      accent-color: #00f5ff;
+    }
+
+    .slider-val {
+      color: #f8fafc;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* Stage Canvas Wrapper */
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid rgba(0, 245, 255, 0.22);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      background: rgba(8, 12, 20, 0.85);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .stage-title {
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .legend-tag {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 510px;
+      background: #070b13;
+      cursor: pointer;
+    }
+
+    /* Bottom Grid: Digital Twin + HITL Workstation */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 1120px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 9px;
+    }
+
+    .card-head h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .kpi .label {
+      font-size: 0.69rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi .value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi .sub {
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Folders / Bins status list */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .folder-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .folder-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 8px;
+      padding: 8px 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .folder-card.active-flash {
+      transform: scale(1.03);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.35);
+    }
+
+    .folder-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .folder-meta {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin: 2px 0 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Event Log & MQTT */
+    .split-sub {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .split-sub { grid-template-columns: 1fr; }
+    }
+
+    .log-box, .mqtt-box {
+      background: #070b13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      height: 190px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+
+    .log-entry {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.1);
+    }
+
+    .log-ts { color: #64748b; }
+    .log-tag { font-weight: 700; padding: 1px 4px; border-radius: 3px; margin: 0 4px; }
+
+    /* HITL Workstation */
+    .hitl-card {
+      border-color: rgba(255, 0, 229, 0.35);
+      box-shadow: 0 0 28px rgba(255, 0, 229, 0.06);
+    }
+
+    .hitl-counter-badge {
+      background: rgba(255, 0, 229, 0.18);
+      border: 1px solid rgba(255, 0, 229, 0.7);
+      color: #ff9ef6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hitl-body {
+      display: grid;
+      grid-template-columns: 0.95fr 1.15fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 740px) {
+      .hitl-body { grid-template-columns: 1fr; }
+    }
+
+    .hitl-queue {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      max-height: 315px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hitl-empty {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 34px 14px;
+      line-height: 1.5;
+    }
+
+    .hitl-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 9px;
+      border-radius: 8px;
+      background: rgba(21, 31, 51, 0.85);
+      border: 1px solid rgba(255, 0, 229, 0.25);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hitl-item:hover {
+      border-color: rgba(255, 0, 229, 0.8);
+      background: rgba(38, 22, 54, 0.7);
+    }
+
+    .hitl-item.selected {
+      border-color: #00f5ff;
+      background: rgba(0, 245, 255, 0.12);
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.2);
+    }
+
+    .hitl-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: #070b13;
+      border: 1px solid rgba(255, 0, 229, 0.5);
+      flex-shrink: 0;
+    }
+
+    .hitl-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hitl-item-title {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hitl-item-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .hitl-inspector {
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .inspector-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    #inspectorCanvas {
+      width: 112px;
+      height: 112px;
+      border-radius: 10px;
+      background: #050810;
+      border: 1px solid rgba(0, 245, 255, 0.4);
+      flex-shrink: 0;
+    }
+
+    .cat-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .cat-choice {
+      padding: 7px 8px;
+      font-size: 0.75rem;
+      border-radius: 8px;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .cat-choice.chosen {
+      outline: 2px solid #ffffff;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .retrain-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(0, 245, 255, 0.06));
+      border: 1px solid rgba(57, 255, 20, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .retrain-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-outer {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-inner {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00f5ff, #39ff14);
+      transition: width 0.18s linear;
+    }
+
+    .learned-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .learned-chip {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(57, 255, 20, 0.14);
+      border: 1px solid rgba(57, 255, 20, 0.45);
+      color: #86efac;
+    }
+
+    input[type="text"].field-input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      outline: none;
+    }
+    input[type="text"].field-input:focus {
+      border-color: #00f5ff;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">♻️</div>
+      <div>
+        <h1>Neuro_Trash_YL · Simulación Interactiva del Gemelo Digital</h1>
+        <p>Detección Óptica YOLOv8 → Banda Transportadora → Raspberry Pi 4/5 (GPIO 18 PWM) → ServoMotor → Carpetas &amp; Human-in-the-Loop</p>
+      </div>
+    </div>
+    <div class="pill-row">
+      <div class="status-pill" id="simStatePill"><span class="dot" id="simDot"></span><span id="simStateText">Simulación Activa</span></div>
+      <div class="status-pill">🧠 Modelo: <strong id="modelVersionLabel">best.pt v1.0</strong> (<span id="modelAccLabel">92.7%</span>)</div>
+      <div class="status-pill">🔌 Nodo Edge: <strong>ULACIT-RPI-EST01</strong></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Controls Toolbar -->
+    <section class="toolbar">
+      <div class="ctrl-group">
+        <button class="primary" id="btnTogglePlay">⏸ Pausar</button>
+        <button id="btnAutoFeed">🔄 Flujo Automático: ON</button>
+        <button id="btnSpawnRandom">📦 Lanzar Residuo Aleatorio</button>
+        <button class="hitl-btn" id="btnSpawnAmbiguous">❓ Inyectar Objeto Ambiguo (HITL)</button>
+        <button id="btnReset">↺ Reiniciar</button>
+      </div>
+      <div class="ctrl-group">
+        <label class="slider-box">
+          Velocidad banda
+          <input type="range" id="speedSlider" min="0.5" max="2.4" step="0.1" value="1.0" />
+          <span class="slider-val" id="speedVal">1.0x</span>
+        </label>
+        <label class="slider-box" title="Confianza mínima para clasificar automáticamente; si es menor, cae a revisión Human-in-the-Loop">
+          Umbral certeza
+          <input type="range" id="threshSlider" min="25" max="85" step="5" value="42" />
+          <span class="slider-val" id="threshVal">42%</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Quick Spawn Bar -->
+    <section class="spawn-bar">
+      <span class="spawn-label">Inyectar a la banda:</span>
+      <button class="chip-btn" data-spawn="Plástico" style="border-color:#FF1744; color:#ff9aa8;">🧴 Plástico (30°)</button>
+      <button class="chip-btn" data-spawn="Metal" style="border-color:#FF9100; color:#ffd08a;">🥫 Metal (60°)</button>
+      <button class="chip-btn" data-spawn="Papel/Cartón" style="border-color:#FFEA00; color:#fff59d;">📦 Papel/Cartón (90°)</button>
+      <button class="chip-btn" data-spawn="Orgánico" style="border-color:#39FF14; color:#a7ff97;">🍌 Orgánico (120°)</button>
+      <button class="chip-btn" data-spawn="Vidrio" style="border-color:#00F5FF; color:#99fbff;">🍾 Vidrio (150°)</button>
+      <button class="chip-btn" data-spawn="Desecho General" style="border-color:#7C4DFF; color:#c8b5ff;">🔋 Desecho Gral. (175°)</button>
+      <button class="chip-btn" data-spawn="HITL" style="border-color:#FF00E5; color:#ff9ef6;">❓ No Identificado → HITL (0°)</button>
+    </section>
+
+    <!-- Main 60 FPS Digital Twin Canvas -->
+    <section class="stage-card">
+      <div class="stage-header">
+        <div class="stage-title">
+          <span>🏭 Línea de Segregación Autónoma + Gemelo Digital en Vivo</span>
+          <span style="color:#64748b; font-weight:500;">(Haz clic sobre la bandeja HITL en el lienzo o abajo para revisar objetos)</span>
+        </div>
+        <div class="legend-inline">
+          <span class="legend-tag" style="background:#FF1744; color:#fff;">PL 30°</span>
+          <span class="legend-tag" style="background:#FF9100; color:#111;">MT 60°</span>
+          <span class="legend-tag" style="background:#FFEA00; color:#111;">PC 90°</span>
+          <span class="legend-tag" style="background:#39FF14; color:#111;">OR 120°</span>
+          <span class="legend-tag" style="background:#00F5FF; color:#111;">GL 150°</span>
+          <span class="legend-tag" style="background:#7C4DFF; color:#fff;">DG 175°</span>
+          <span class="legend-tag" style="background:#FF00E5; color:#fff;">NI 0° HITL</span>
+        </div>
+      </div>
+      <canvas id="simCanvas"></canvas>
+    </section>
+
+    <!-- Bottom Panels -->
+    <section class="bottom-grid">
+      <!-- Left: Digital Twin Mirror, Folders/Bins & MQTT -->
+      <div class="card">
+        <div class="card-head">
+          <h2>📡 Gemelo Digital · Estado Raspberry Pi &amp; Carpetas Destino</h2>
+          <span style="font-size:0.74rem; color:var(--muted);" id="servoReadout">GPIO 18: 0° (Standby) · Duty 2.50%</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Total Procesados</div>
+            <div class="value" id="kpiTotal">0</div>
+            <div class="sub">objetos en línea</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Clasificación Auto</div>
+            <div class="value" id="kpiAuto" style="color:#39FF14;">0</div>
+            <div class="sub" id="kpiAutoRate">0% autonomía</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Caídos a HITL</div>
+            <div class="value" id="kpiHitlPending" style="color:#FF00E5;">0</div>
+            <div class="sub" id="kpiHitlTotal">0 totales / 0 revisados</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Latencia Edge</div>
+            <div class="value" id="kpiLatency" style="color:#00F5FF;">—</div>
+            <div class="sub">SLA &lt; 180 ms</div>
+          </div>
+        </div>
+
+        <div class="folder-grid" id="folderGrid"></div>
+
+        <div class="split-sub">
+          <div>
+            <div style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:5px;">📋 Bitácora de Eventos del Gemelo Digital</div>
+            <div class="log-box" id="eventLog"></div>
+          </div>
+          <div>
+            <div style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:5px;">🔌 Telemetría MQTT JSON (GPIO 18 + HC-SR04)</div>
+            <pre class="mqtt-box" id="mqttBox">{}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Human-in-the-Loop Workstation & Model Retraining -->
+      <div class="card hitl-card">
+        <div class="card-head">
+          <h2>🧑‍🔬 Estación Human-in-the-Loop (HITL) · Clasificación Humana y Reentrenamiento</h2>
+          <span class="hitl-counter-badge" id="hitlBadge">Pendientes HITL: 0</span>
+        </div>
+
+        <div class="hitl-body">
+          <!-- Growing HITL Queue -->
+          <div>
+            <div style="font-size:0.75rem; font-weight:700; color:#ff9ef6; margin-bottom:6px; display:flex; justify-content:space-between;">
+              <span>📥 Cola de Objetos Caídos a HITL</span>
+              <span style="color:var(--muted); font-weight:500;">Selecciona uno para clasificar</span>
+            </div>
+            <div class="hitl-queue" id="hitlQueue">
+              <div class="hitl-empty">
+                Aún no hay objetos pendientes en la bandeja HITL.<br />
+                Cuando un residuo tenga confianza menor al umbral, el ServoMotor se ubicará en <strong>0° (Standby)</strong> y caerá aquí para revisión humana.
+              </div>
+            </div>
+          </div>
+
+          <!-- Human Inspector -->
+          <div class="hitl-inspector" id="hitlInspector">
+            <div style="font-size:0.75rem; font-weight:700; color:#00f5ff;">🔍 Inspector Humano (Etiquetado + Despacho a Carpeta)</div>
+            <div class="inspector-top">
+              <canvas id="inspectorCanvas" width="112" height="112"></canvas>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:0.86rem; font-weight:700;" id="inspTitle">Ningún objeto seleccionado</div>
+                <div style="font-size:0.73rem; color:var(--muted); margin-top:3px;" id="inspSubtitle">
+                  Haz clic en un elemento de la cola HITL para inspeccionar su silueta, corregir su categoría y enviarlo a la carpeta correspondiente.
+                </div>
+                <div style="margin-top:7px;">
+                  <input type="text" class="field-input" id="inspObjName" placeholder="Tipo de objeto (ej. Tetra Pak húmedo, Encendedor)..." disabled />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-bottom:5px; font-weight:600;">
+                1. Selecciona la carpeta / contenedor correcto (trabajo humano):
+              </div>
+              <div class="cat-btn-grid" id="catChoiceGrid"></div>
+            </div>
+
+            <button class="primary" id="btnApproveHitl" disabled style="width:100%; justify-content:center; padding:9px;">
+              ✅ Clasificar, Enviar a Carpeta y Guardar Muestra HITL
+            </button>
+          </div>
+        </div>
+
+        <!-- Model Retraining Box -->
+        <div class="retrain-box">
+          <div class="retrain-row">
+            <div>
+              <div style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">
+                🧠 Ciclo de Reentrenamiento del Modelo (<code>YOLOv8n-cls / best.pt</code>)
+              </div>
+              <div style="font-size:0.73rem; color:var(--muted);" id="retrainStatusText">
+                Muestras etiquetadas listas para reentrenar: <strong id="readySamplesCount" style="color:#39FF14;">0</strong> ·
+                Al reentrenar, el modelo aprenderá los nuevos objetos y reducirá las caídas a HITL.
+              </div>
+            </div>
+            <button class="retrain-btn" id="btnRetrain" disabled>
+              🚀 Reentrenar Modelo (Fine-Tune)
+            </button>
+          </div>
+          <div class="progress-outer">
+            <div class="progress-inner" id="retrainProgress"></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div class="learned-chips" id="learnedChips">
+              <span style="font-size:0.7rem; color:var(--muted);">Objetos aprendidos por HITL en esta sesión: ninguno todavía.</span>
+            </div>
+            <button id="btnTestLearned" style="display:none; font-size:0.74rem; padding:5px 10px; border-color:#39FF14; color:#86efac;">
+              🧪 Probar objeto aprendido en banda
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. TAXONOMÍA EXACTA DE NEURO_TRASH_YL (sincronizada con config/settings.py)
+    // =========================================================================
+    const CATEGORIES = {
+      "Plástico": {
+        id: 0, category_id: "CAT-PL", code: "PL", train_class: "plastic",
+        hex: "#FF1744", fg: "#FFFFFF", servo_angle: 30, recyclable: true,
+        folder: "dataset/capturas/plastic/",
+        container: "Plásticos Reciclables (PET)"
+      },
+      "Metal": {
+        id: 1, category_id: "CAT-MT", code: "MT", train_class: "metal",
+        hex: "#FF9100", fg: "#111111", servo_angle: 60, recyclable: true,
+        folder: "dataset/capturas/metal/",
+        container: "Metales y Latas"
+      },
+      "Papel/Cartón": {
+        id: 2, category_id: "CAT-PC", code: "PC", train_class: "paper",
+        hex: "#FFEA00", fg: "#111111", servo_angle: 90, recyclable: true,
+        folder: "dataset/capturas/paper/",
+        container: "Papel y Cartón Limpio"
+      },
+      "Orgánico": {
+        id: 3, category_id: "CAT-OR", code: "OR", train_class: "organic",
+        hex: "#39FF14", fg: "#111111", servo_angle: 120, recyclable: true,
+        folder: "dataset/capturas/organic/",
+        container: "Compostaje / Orgánico"
+      },
+      "Vidrio": {
+        id: 4, category_id: "CAT-GL", code: "GL", train_class: "glass",
+        hex: "#00F5FF", fg: "#111111", servo_angle: 150, recyclable: true,
+        folder: "dataset/capturas/glass/",
+        container: "Envases de Vidrio"
+      },
+      "Desecho General": {
+        id: 5, category_id: "CAT-DG", code: "DG", train_class: "trash",
+        hex: "#7C4DFF", fg: "#FFFFFF", servo_angle: 175, recyclable: false,
+        folder: "dataset/capturas/trash/",
+        container: "No Valorizables / RAEE"
+      },
+      "No Identificado": {
+        id: 6, category_id: "CAT-NI", code: "NI", train_class: null,
+        hex: "#FF00E5", fg: "#FFFFFF", servo_angle: 0, recyclable: false,
+        folder: "dataset/hitl/pendientes/",
+        container: "Bandeja Revisión HITL"
+      }
+    };
+
+    const SORTABLE_NAMES = ["Plástico", "Metal", "Papel/Cartón", "Orgánico", "Vidrio", "Desecho General"];
+
+    // Catálogo de objetos simulados (normales + ambiguos que caen a HITL hasta ser reentrenados)
+    const ITEM_TEMPLATES = [
+      // Claros (alta confianza)
+      { key: "pet_bottle",    name: "Botella PET",           trueCat: "Plástico",        shape: "bottle",   baseConf: 0.93, ambiguous: false },
+      { key: "plastic_cup",   name: "Vaso plástico",         trueCat: "Plástico",        shape: "cup",      baseConf: 0.87, ambiguous: false },
+      { key: "soda_can",      name: "Lata de aluminio",      trueCat: "Metal",           shape: "can",      baseConf: 0.96, ambiguous: false },
+      { key: "tin_can",       name: "Lata de conserva",      trueCat: "Metal",           shape: "can",      baseConf: 0.91, ambiguous: false },
+      { key: "cardboard_box", name: "Caja de cartón",        trueCat: "Papel/Cartón",    shape: "box",      baseConf: 0.95, ambiguous: false },
+      { key: "paper_sheet",   name: "Papel arrugado",        trueCat: "Papel/Cartón",    shape: "paper",    baseConf: 0.92, ambiguous: false },
+      { key: "banana_peel",   name: "Cáscara de banano",     trueCat: "Orgánico",        shape: "banana",   baseConf: 0.90, ambiguous: false },
+      { key: "apple_core",    name: "Resto de manzana",      trueCat: "Orgánico",        shape: "apple",    baseConf: 0.88, ambiguous: false },
+      { key: "glass_bottle",  name: "Botella de vidrio",     trueCat: "Vidrio",          shape: "glass",    baseConf: 0.89, ambiguous: false },
+      { key: "glass_jar",     name: "Frasco de vidrio",      trueCat: "Vidrio",          shape: "jar",      baseConf: 0.86, ambiguous: false },
+      { key: "aa_battery",    name: "Batería AA (RAEE)",     trueCat: "Desecho General", shape: "battery",  baseConf: 0.91, ambiguous: false },
+      { key: "chip_bag",      name: "Empaque metalizado",    trueCat: "Desecho General", shape: "pouch",    baseConf: 0.84, ambiguous: false },
+
+      // Ambiguos / Nuevos (baja confianza -> caen a HITL hasta que el humano los clasifica y reentrena)
+      { key: "tetra_wet",     name: "Tetra Pak aplastado",   trueCat: "Papel/Cartón",    shape: "tetra",    baseConf: 0.29, ambiguous: true, guessCat: "Metal" },
+      { key: "lighter",       name: "Encendedor plástico",   trueCat: "Plástico",        shape: "lighter",  baseConf: 0.26, ambiguous: true, guessCat: "Desecho General" },
+      { key: "foil_ball",     name: "Bola papel aluminio",   trueCat: "Metal",           shape: "foil",     baseConf: 0.31, ambiguous: true, guessCat: "Papel/Cartón" },
+      { key: "styrofoam",     name: "Vaso de unicel sucio",  trueCat: "Desecho General", shape: "cup",      baseConf: 0.24, ambiguous: true, guessCat: "Plástico" },
+      { key: "avocado_peel",  name: "Cáscara de aguacate",   trueCat: "Orgánico",        shape: "apple",    baseConf: 0.33, ambiguous: true, guessCat: "Desecho General" },
+      { key: "tinted_glass",  name: "Frasco ámbar oscuro",   trueCat: "Vidrio",          shape: "jar",      baseConf: 0.30, ambiguous: true, guessCat: "Plástico" }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL DE LA SIMULACIÓN
+    // =========================================================================
+    const state = {
+      running: true,
+      autoFeed: true,
+      speed: 1.0,
+      confThreshold: 0.42, // 42% por defecto
+      beltOffset: 0,
+      spawnTimer: 1.2,
+      seq: 1,
+      sampleSeq: 1,
+      modelVersion: 0,
+      modelAccuracy: 92.74,
+      retraining: false,
+
+      // Servo & Raspberry Pi GPIO
+      servoAngle: 0,
+      targetServoAngle: 0,
+      servoCommandCategory: "No Identificado",
+      ledGreenTimer: 0,
+      ledRedTimer: 0,
+      scanFlash: 0,
+      lastLatencyMs: 0,
+      signalPulses: [], // Pulsos viajando por el cable GPIO 18 -> Servo
+
+      // Objetos activos en la línea
+      items: [],
+      // Partículas / efectos de llegada a carpetas
+      effects: [],
+      // Objetos que están volando desde HITL hacia su carpeta tras clasificación humana
+      humanTransfers: [],
+
+      // Contadores de carpetas y nivel HC-SR04
+      bins: {},
+      // Cola HITL (elementos que cayeron para revisión humana)
+      hitlQueue: [],
+      hitlTotalFallen: 0,
+      hitlReviewedCount: 0,
+      selectedHitlId: null,
+      chosenHumanCategory: null,
+
+      // Muestras etiquetadas listas para fine-tune
+      pendingTrainingSamples: [],
+      learnedKeys: new Set(),
+
+      // Métricas
+      totalProcessed: 0,
+      autoClassified: 0,
+      lastMqttPayload: null,
+      eventLog: []
+    };
+
+    SORTABLE_NAMES.forEach((name) => {
+      state.bins[name] = {
+        count: 0,
+        fillPct: 12.0,
+        flash: 0,
+        recentShapes: []
+      };
+    });
+
+    // =========================================================================
+    // 3. REFERENCIAS DOM & INICIALIZACIÓN DE INTERFAZ
+    // =========================================================================
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+    const inspCanvas = document.getElementById("inspectorCanvas");
+    const inspCtx = inspCanvas.getContext("2d");
+
+    const elTogglePlay = document.getElementById("btnTogglePlay");
+    const elAutoFeed = document.getElementById("btnAutoFeed");
+    const elSpawnRandom = document.getElementById("btnSpawnRandom");
+    const elSpawnAmb = document.getElementById("btnSpawnAmbiguous");
+    const elReset = document.getElementById("btnReset");
+    const elSpeedSlider = document.getElementById("speedSlider");
+    const elSpeedVal = document.getElementById("speedVal");
+    const elThreshSlider = document.getElementById("threshSlider");
+    const elThreshVal = document.getElementById("threshVal");
+
+    const elFolderGrid = document.getElementById("folderGrid");
+    const elEventLog = document.getElementById("eventLog");
+    const elMqttBox = document.getElementById("mqttBox");
+    const elHitlQueue = document.getElementById("hitlQueue");
+    const elHitlBadge = document.getElementById("hitlBadge");
+    const elCatChoiceGrid = document.getElementById("catChoiceGrid");
+    const elBtnApprove = document.getElementById("btnApproveHitl");
+    const elBtnRetrain = document.getElementById("btnRetrain");
+    const elInspTitle = document.getElementById("inspTitle");
+    const elInspSub = document.getElementById("inspSubtitle");
+    const elInspName = document.getElementById("inspObjName");
+    const elRetrainProgress = document.getElementById("retrainProgress");
+    const elLearnedChips = document.getElementById("learnedChips");
+    const elBtnTestLearned = document.getElementById("btnTestLearned");
+
+    // Construir tarjetas de carpetas y botones de selección humana
+    function buildStaticUI() {
+      elFolderGrid.innerHTML = "";
+      elCatChoiceGrid.innerHTML = "";
+      SORTABLE_NAMES.forEach((name) => {
+        const meta = CATEGORIES[name];
+        const card = document.createElement("div");
+        card.className = "folder-card";
+        card.id = `folder-${meta.code}`;
+        card.style.borderLeftColor = meta.hex;
+        card.innerHTML = `
+          <div class="folder-top">
+            <span>📁 ${name}</span>
+            <span style="color:${meta.hex};" id="fcount-${meta.code}">0</span>
+          </div>
+          <div class="folder-meta">${meta.servo_angle}° · ${meta.folder}</div>
+          <div class="bar-track">
+            <div class="bar-fill" id="ffill-${meta.code}" style="width:12%; background:${meta.hex};"></div>
+          </div>
+        `;
+        elFolderGrid.appendChild(card);
+
+        const btn = document.createElement("button");
+        btn.className = "cat-choice";
+        btn.dataset.cat = name;
+        btn.style.borderLeft = `4px solid ${meta.hex}`;
+        btn.innerHTML = `<span>${name}</span><span style="color:${meta.hex}; font-size:0.7rem;">${meta.servo_angle}°</span>`;
+        btn.addEventListener("click", () => {
+          state.chosenHumanCategory = name;
+          updateInspectorUI();
+        });
+        elCatChoiceGrid.appendChild(btn);
+      });
+    }
+
+    buildStaticUI();
+
+    // =========================================================================
+    // 4. LOGS Y PAYLOAD MQTT (idéntico al esquema de src/telemetry.py)
+    // =========================================================================
+    function addLog(tag, color, message) {
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 8);
+      state.eventLog.unshift({ ts, tag, color, message });
+      if (state.eventLog.length > 40) state.eventLog.pop();
+      elEventLog.innerHTML = state.eventLog
+        .map(
+          (e) =>
+            `<div class="log-entry"><span class="log-ts">[${e.ts}]</span><span class="log-tag" style="background:${e.color}22; color:${e.color}; border:1px solid ${e.color}66;">${e.tag}</span><span>${e.message}</span></div>`
+        )
+        .join("");
+    }
+
+    function updateMqttPayload(item, statusOverride = null) {
+      const cat = item ? item.assignedCat : "No Identificado";
+      const meta = CATEGORIES[cat] || CATEGORIES["No Identificado"];
+      const angle = Math.round(state.targetServoAngle);
+      const duty = +(2.5 + (angle / 180) * 10).toFixed(2);
+      const fillObj = {};
+      SORTABLE_NAMES.forEach((n) => {
+        fillObj[n] = +state.bins[n].fillPct.toFixed(1);
+      });
+      const payload = {
+        station_id: "ULACIT-RPI-EST01",
+        edge_hardware: "Raspberry Pi 4/5 (ARM64)",
+        model_weights: `runs/residuos/weights/best.pt (v1.${state.modelVersion})`,
+        timestamp: new Date().toISOString(),
+        edge_latency_ms: +(state.lastLatencyMs || 118.4).toFixed(1),
+        meets_realtime_sla: (state.lastLatencyMs || 118.4) <= 180.0,
+        detected_id: item ? item.displayId : null,
+        primary_category: cat,
+        object_subtype: item ? item.name : null,
+        confidence: item ? +item.confidence.toFixed(3) : 0,
+        learned_via_hitl: item ? !!item.wasLearned : false,
+        raspberry_pi_gpio: {
+          gpio_pin_bcm: 18,
+          servo_angle_deg: angle,
+          pwm_duty_cycle_pct: duty,
+          led_verde_gpio27: cat !== "No Identificado",
+          led_rojo_gpio22: cat === "No Identificado",
+          target_folder: meta.folder,
+          status: statusOverride || (cat === "No Identificado" ? "STANDBY_HITL" : "ACTIVO")
+        },
+        hitl_queue_pending: state.hitlQueue.length,
+        fill_levels_pct: fillObj
+      };
+      state.lastMqttPayload = payload;
+      elMqttBox.textContent = JSON.stringify(payload, null, 2);
+      document.getElementById("servoReadout").textContent =
+        `GPIO 18: ${angle}° (${cat === "No Identificado" ? "Standby → HITL" : cat}) · Duty ${duty.toFixed(2)}%`;
+    }
+
+    // =========================================================================
+    // 5. GEOMETRÍA RESPONSIVA DEL LIENZO
+    // =========================================================================
+    let W = 1200;
+    let H = 510;
+    let layout = {};
+
+    function computeLayout() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(820, Math.round(rect.width));
+      H = 510;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const beltY = 305;
+      const beltX1 = 36;
+      const beltX2 = Math.round(W * 0.51);
+      const scannerX = Math.round(beltX1 + (beltX2 - beltX1) * 0.27);
+      const sensorX = Math.round(beltX2 - 54);
+
+      const rpiW = Math.min(205, Math.max(176, Math.round(W * 0.19)));
+      const rpiH = 116;
+      const rpiX = Math.max(scannerX + 76, Math.round(W * 0.30));
+      const rpiY = 20;
+
+      const servoX = Math.round(beltX2 + 62);
+      const servoY = beltY;
+
+      // 6 carpetas destino a la derecha + bandeja HITL abajo
+      const binColX = Math.round(W * 0.76);
+      const binW = Math.min(250, W - binColX - 16);
+      const binH = 44;
+      const binStartY = 26;
+      const binGap = 9;
+
+      const binRects = {};
+      SORTABLE_NAMES.forEach((name, idx) => {
+        const y = binStartY + idx * (binH + binGap);
+        binRects[name] = {
+          x: binColX,
+          y,
+          w: binW,
+          h: binH,
+          entryX: binColX,
+          entryY: y + binH / 2
+        };
+      });
+
+      const hitlTray = {
+        x: Math.round(beltX2 + 18),
+        y: 392,
+        w: Math.max(260, W - (beltX2 + 18) - 16),
+        h: 102
+      };
+
+      layout = {
+        beltY, beltX1, beltX2, beltH: 38,
+        scannerX, sensorX,
+        rpiX, rpiY, rpiW, rpiH,
+        servoX, servoY,
+        binRects,
+        hitlTray
+      };
+    }
+
+    window.addEventListener("resize", computeLayout);
+    computeLayout();
+
+    // =========================================================================
+    // 6. GENERACIÓN DE RESIDUOS Y LÓGICA DEL GEMELO DIGITAL
+    // =========================================================================
+    function pickTemplate(forcedMode = null) {
+      if (forcedMode === "LEARNED") {
+        const learned = ITEM_TEMPLATES.filter((t) => state.learnedKeys.has(t.key));
+        if (learned.length) {
+          return learned[Math.floor(Math.random() * learned.length)];
+        }
+      }
+      if (forcedMode === "HITL") {
+        const amb = ITEM_TEMPLATES.filter((t) => t.ambiguous && !state.learnedKeys.has(t.key));
+        const pool = amb.length ? amb : ITEM_TEMPLATES.filter((t) => t.ambiguous);
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      if (forcedMode && CATEGORIES[forcedMode]) {
+        const pool = ITEM_TEMPLATES.filter((t) => t.trueCat === forcedMode && !t.ambiguous);
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      // Flujo mixto: ~30% ambiguos (si no han sido aprendidos todos)
+      const wantAmbiguous = Math.random() < 0.32;
+      const pool = ITEM_TEMPLATES.filter((t) => t.ambiguous === wantAmbiguous);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function spawnItem(forcedMode = null) {
+      // Evitar amontonamiento en la entrada de la banda
+      const tooClose = state.items.some((it) => it.stage === "belt" && it.x < layout.beltX1 + 88);
+      if (tooClose) return;
+
+      const tpl = pickTemplate(forcedMode);
+      const wasLearned = tpl.ambiguous && state.learnedKeys.has(tpl.key);
+
+      let conf;
+      let predictedCat;
+      if (wasLearned) {
+        // ¡El modelo aprendió este objeto tras el reentrenamiento HITL!
+        conf = Math.min(0.98, 0.87 + Math.random() * 0.1);
+        predictedCat = tpl.trueCat;
+      } else if (tpl.ambiguous) {
+        conf = Math.max(0.16, Math.min(0.41, tpl.baseConf + (Math.random() * 0.12 - 0.06)));
+        predictedCat = tpl.guessCat || tpl.trueCat;
+      } else {
+        conf = Math.max(0.55, Math.min(0.98, tpl.baseConf + (Math.random() * 0.08 - 0.04)));
+        predictedCat = tpl.trueCat;
+      }
+
+      const idNum = state.seq++;
+      const item = {
+        uid: `ITEM-${idNum}`,
+        seq: idNum,
+        key: tpl.key,
+        name: tpl.name,
+        shape: tpl.shape,
+        trueCat: tpl.trueCat,
+        predictedCat,
+        assignedCat: null,
+        displayId: `OBJ-${String(idNum).padStart(2, "0")}`,
+        confidence: conf,
+        wasLearned,
+        ambiguous: tpl.ambiguous,
+        detected: false,
+        servoTriggered: false,
+        stage: "belt", // belt -> diverting -> done / hitl
+        x: layout.beltX1 - 12,
+        y: layout.beltY - 22,
+        vx: 0,
+        vy: 0,
+        routeProgress: 0,
+        startPos: null,
+        ctrlPos: null,
+        endPos: null,
+        latencyMs: 92 + Math.random() * 58
+      };
+      state.items.push(item);
+    }
+
+    function emitGpioSignal(angle, color) {
+      state.signalPulses.push({
+        t: 0,
+        angle,
+        color
+      });
+    }
+
+    // =========================================================================
+    // 7. ACTUALIZACIÓN FÍSICA Y DE ESTADOS (60 FPS)
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function update(dt) {
+      if (!state.running) return;
+
+      const s = state.speed;
+      state.beltOffset = (state.beltOffset + dt * 98 * s) % 36;
+      if (state.scanFlash > 0) state.scanFlash = Math.max(0, state.scanFlash - dt * 2.5);
+      if (state.ledGreenTimer > 0) state.ledGreenTimer = Math.max(0, state.ledGreenTimer - dt);
+      if (state.ledRedTimer > 0) state.ledRedTimer = Math.max(0, state.ledRedTimer - dt);
+
+      // Movimiento suave del ServoMotor hacia el ángulo enviado por Raspberry Pi
+      const angleDiff = state.targetServoAngle - state.servoAngle;
+      if (Math.abs(angleDiff) > 0.4) {
+        const maxStep = 260 * dt * Math.max(1, s * 0.85);
+        state.servoAngle += Math.sign(angleDiff) * Math.min(Math.abs(angleDiff), maxStep);
+      } else {
+        state.servoAngle = state.targetServoAngle;
+      }
+
+      // Auto-generación periódica de desechos
+      if (state.autoFeed) {
+        state.spawnTimer -= dt * s;
+        if (state.spawnTimer <= 0) {
+          spawnItem();
+          state.spawnTimer = 2.65;
+        }
+      }
+
+      // Actualizar pulsos eléctricos GPIO 18 -> Servo
+      for (let i = state.signalPulses.length - 1; i >= 0; i--) {
+        state.signalPulses[i].t += dt * 2.1 * Math.max(1, s * 0.8);
+        if (state.signalPulses[i].t >= 1) {
+          state.signalPulses.splice(i, 1);
+        }
+      }
+
+      // Flash de carpetas
+      SORTABLE_NAMES.forEach((n) => {
+        if (state.bins[n].flash > 0) state.bins[n].flash = Math.max(0, state.bins[n].flash - dt * 1.8);
+      });
+
+      // Actualizar objetos en la banda y en desvío
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+
+        if (it.stage === "belt") {
+          it.x += dt * 105 * s;
+          it.y = layout.beltY - 22;
+
+          // 1) Paso por el Escáner Óptico YOLOv8
+          if (!it.detected && it.x >= layout.scannerX) {
+            it.detected = true;
+            state.scanFlash = 1.0;
+            state.lastLatencyMs = it.latencyMs;
+
+            const passesThreshold = it.confidence >= state.confThreshold;
+            if (passesThreshold) {
+              it.assignedCat = it.predictedCat;
+              const meta = CATEGORIES[it.assignedCat];
+              it.displayId = `${meta.code}-${String(it.seq).padStart(2, "0")}`;
+              addLog(
+                "DETECCIÓN",
+                meta.hex,
+                `${it.displayId} (${it.name}) → <strong>${it.assignedCat}</strong> (${(it.confidence * 100).toFixed(0)}%, ${it.latencyMs.toFixed(0)} ms)${it.wasLearned ? " 🧠 HITL" : ""}`
+              );
+            } else {
+              it.assignedCat = "No Identificado";
+              it.displayId = `NI-${String(it.seq).padStart(2, "0")}`;
+              addLog(
+                "INCERTIDUMBRE",
+                CATEGORIES["No Identificado"].hex,
+                `${it.displayId} (${it.name}) confianza ${(it.confidence * 100).toFixed(0)}% &lt; ${(state.confThreshold * 100).toFixed(0)}% → <strong>Ruta HITL (0°)</strong>`
+              );
+            }
+            updateMqttPayload(it, "ESCANEO_COMPLETADO");
+            updateKPIs();
+          }
+
+          // 2) Sensor IR pre-compuerta -> Raspberry Pi envía señal PWM por GPIO 18 al ServoMotor
+          if (it.detected && !it.servoTriggered && it.x >= layout.sensorX) {
+            it.servoTriggered = true;
+            const meta = CATEGORIES[it.assignedCat];
+            state.targetServoAngle = meta.servo_angle;
+            state.servoCommandCategory = it.assignedCat;
+            emitGpioSignal(meta.servo_angle, meta.hex);
+
+            if (it.assignedCat === "No Identificado") {
+              state.ledRedTimer = 1.6;
+              addLog(
+                "RPi GPIO 18",
+                meta.hex,
+                `Servo → <strong>0° (Standby)</strong> · LED Rojo (GPIO 22) ON · Desviando ${it.displayId} a bandeja HITL`
+              );
+            } else {
+              state.ledGreenTimer = 1.4;
+              addLog(
+                "RPi GPIO 18",
+                meta.hex,
+                `PWM Duty ${(2.5 + (meta.servo_angle / 180) * 10).toFixed(2)}% → Servo <strong>${meta.servo_angle}°</strong> (${meta.folder})`
+              );
+            }
+            updateMqttPayload(it);
+          }
+
+          // 3) Llegada al eje del ServoMotor -> Inicia desvío físico a la carpeta o caída a HITL
+          if (it.x >= layout.beltX2 + 12) {
+            it.stage = "diverting";
+            it.routeProgress = 0;
+            it.startPos = { x: it.x, y: it.y };
+
+            if (it.assignedCat === "No Identificado") {
+              const tray = layout.hitlTray;
+              const slotIdx = state.hitlQueue.length % 7;
+              it.endPos = {
+                x: tray.x + 38 + slotIdx * 34,
+                y: tray.y + 56
+              };
+              it.ctrlPos = {
+                x: layout.servoX + 12,
+                y: layout.servoY + 26
+              };
+            } else {
+              const bin = layout.binRects[it.assignedCat];
+              it.endPos = {
+                x: bin.entryX + 26,
+                y: bin.entryY
+              };
+              it.ctrlPos = {
+                x: layout.servoX + 58,
+                y: (layout.servoY + bin.entryY) / 2
+              };
+            }
+          }
+        } else if (it.stage === "diverting") {
+          it.routeProgress += dt * 1.45 * s;
+          const t = Math.min(1, it.routeProgress);
+          // Curva Bézier cuadrática (efecto de desvío por brazo del servomotor + gravedad)
+          const inv = 1 - t;
+          it.x = inv * inv * it.startPos.x + 2 * inv * t * it.ctrlPos.x + t * t * it.endPos.x;
+          it.y = inv * inv * it.startPos.y + 2 * inv * t * it.ctrlPos.y + t * t * it.endPos.y;
+
+          if (t >= 1) {
+            state.totalProcessed++;
+            if (it.assignedCat === "No Identificado") {
+              // Cae a la bandeja de Human-in-the-Loop y aumenta el contador
+              state.hitlTotalFallen++;
+              const hitlRecord = {
+                uid: it.uid,
+                displayId: it.displayId,
+                key: it.key,
+                name: it.name,
+                shape: it.shape,
+                trueCat: it.trueCat,
+                guessCat: it.predictedCat,
+                confidence: it.confidence,
+                timestamp: new Date().toTimeString().slice(0, 8)
+              };
+              state.hitlQueue.push(hitlRecord);
+              spawnArrivalEffect(it.endPos.x, it.endPos.y, CATEGORIES["No Identificado"].hex, "+1 HITL");
+              addLog(
+                "HITL QUEUE",
+                CATEGORIES["No Identificado"].hex,
+                `${it.displayId} cayó a revisión humana. Pendientes acumulados: <strong>${state.hitlQueue.length}</strong>`
+              );
+              if (!state.selectedHitlId) {
+                selectHitlItem(hitlRecord.uid);
+              }
+              renderHitlQueue();
+            } else {
+              // Cae en la carpeta/contenedor seleccionado por el ServoMotor
+              state.autoClassified++;
+              depositIntoFolder(it.assignedCat, it.shape, it.displayId, false);
+            }
+            updateMqttPayload(it, "DISPUESTO");
+            updateKPIs();
+            state.items.splice(i, 1);
+          }
+        }
+      }
+
+      // Animar transferencias manuales hechas por el humano (HITL -> Carpeta destino)
+      for (let i = state.humanTransfers.length - 1; i >= 0; i--) {
+        const tr = state.humanTransfers[i];
+        tr.t += dt * 1.75;
+        const t = Math.min(1, tr.t);
+        const inv = 1 - t;
+        tr.x = inv * inv * tr.start.x + 2 * inv * t * tr.ctrl.x + t * t * tr.end.x;
+        tr.y = inv * inv * tr.start.y + 2 * inv * t * tr.ctrl.y + t * t * tr.end.y;
+        if (t >= 1) {
+          depositIntoFolder(tr.targetCat, tr.shape, tr.displayId, true);
+          state.humanTransfers.splice(i, 1);
+        }
+      }
+
+      // Efectos flotantes (+1, ondas)
+      for (let i = state.effects.length - 1; i >= 0; i--) {
+        const ef = state.effects[i];
+        ef.age += dt;
+        ef.y -= dt * 26;
+        if (ef.age >= 1.1) state.effects.splice(i, 1);
+      }
+    }
+
+    function depositIntoFolder(catName, shape, displayId, byHuman) {
+      const meta = CATEGORIES[catName];
+      const bin = state.bins[catName];
+      bin.count++;
+      bin.fillPct = Math.min(100, +(bin.fillPct + 4.5).toFixed(1));
+      bin.flash = 1.0;
+      bin.recentShapes.push(shape);
+      if (bin.recentShapes.length > 5) bin.recentShapes.shift();
+
+      const rect = layout.binRects[catName];
+      if (rect) {
+        spawnArrivalEffect(rect.entryX + 28, rect.entryY, meta.hex, byHuman ? "+1 HUMANO" : `+1 ${meta.code}`);
+      }
+
+      const card = document.getElementById(`folder-${meta.code}`);
+      if (card) {
+        card.classList.add("active-flash");
+        setTimeout(() => card.classList.remove("active-flash"), 420);
+      }
+      updateFolderCards();
+      updateKPIs();
+    }
+
+    function spawnArrivalEffect(x, y, color, text) {
+      state.effects.push({ x, y, color, text, age: 0 });
+    }
+
+    // =========================================================================
+    // 8. RENDERIZADO DEL LIENZO PRINCIPAL (Banda, Escáner, RPi, Servo, Carpetas, HITL)
+    // =========================================================================
+    function drawWasteVector(c, shape, x, y, scale = 1, tint = null) {
+      c.save();
+      c.translate(x, y);
+      c.scale(scale, scale);
+
+      if (shape === "bottle") {
+        c.fillStyle = tint || "#38bdf8";
+        c.strokeStyle = "#e0f2fe";
+        c.lineWidth = 1.5;
+        roundRect(c, -8, -10, 16, 22, 4, true, true);
+        c.fillStyle = "#ef4444";
+        roundRect(c, -4, -16, 8, 6, 2, true, false);
+        c.fillStyle = "rgba(255,255,255,0.45)";
+        c.fillRect(-7, -2, 14, 5);
+      } else if (shape === "cup") {
+        c.fillStyle = tint || "#f1f5f9";
+        c.strokeStyle = "#cbd5e1";
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-10, -11); c.lineTo(10, -11); c.lineTo(7, 12); c.lineTo(-7, 12); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = "#ef4444";
+        c.fillRect(-11, -14, 22, 3);
+      } else if (shape === "can") {
+        c.fillStyle = tint || "#f97316";
+        c.strokeStyle = "#fde68a";
+        c.lineWidth = 1.5;
+        roundRect(c, -9, -12, 18, 24, 3, true, true);
+        c.fillStyle = "#cbd5e1";
+        c.fillRect(-9, -13, 18, 3);
+        c.fillRect(-9, 10, 18, 3);
+        c.fillStyle = "rgba(255,255,255,0.35)";
+        c.fillRect(-5, -8, 3, 16);
+      } else if (shape === "box") {
+        c.fillStyle = tint || "#d97706";
+        c.strokeStyle = "#fef08a";
+        c.lineWidth = 1.5;
+        roundRect(c, -13, -11, 26, 22, 2, true, true);
+        c.strokeStyle = "#92400e";
+        c.beginPath(); c.moveTo(-13, -2); c.lineTo(13, -2); c.moveTo(0, -11); c.lineTo(0, 11); c.stroke();
+      } else if (shape === "paper") {
+        c.fillStyle = tint || "#fef9c3";
+        c.strokeStyle = "#facc15";
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-11, -8); c.lineTo(-2, -13); c.lineTo(10, -7); c.lineTo(12, 6); c.lineTo(2, 12); c.lineTo(-10, 8); c.closePath();
+        c.fill(); c.stroke();
+      } else if (shape === "banana") {
+        c.strokeStyle = tint || "#a3e635";
+        c.lineWidth = 6;
+        c.lineCap = "round";
+        c.beginPath();
+        c.arc(0, -4, 12, 0.35, 2.75);
+        c.stroke();
+        c.strokeStyle = "#facc15";
+        c.lineWidth = 3.5;
+        c.beginPath();
+        c.arc(0, -4, 12, 0.45, 2.65);
+        c.stroke();
+      } else if (shape === "apple") {
+        c.fillStyle = tint || "#4ade80";
+        c.strokeStyle = "#bbf7d0";
+        c.lineWidth = 1.4;
+        c.beginPath(); c.arc(-4, 2, 8, 0, Math.PI * 2); c.arc(4, 2, 8, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#92400e"; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(0, -6); c.lineTo(3, -13); c.stroke();
+      } else if (shape === "glass") {
+        c.fillStyle = tint || "rgba(0, 245, 255, 0.5)";
+        c.strokeStyle = "#67e8f9";
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(-4, -15); c.lineTo(4, -15); c.lineTo(4, -7); c.lineTo(9, -1); c.lineTo(9, 13); c.lineTo(-9, 13); c.lineTo(-9, -1); c.lineTo(-4, -7); c.closePath();
+        c.fill(); c.stroke();
+      } else if (shape === "jar") {
+        c.fillStyle = tint || "rgba(34, 211, 238, 0.45)";
+        c.strokeStyle = "#a5f3fc";
+        c.lineWidth = 1.6;
+        roundRect(c, -10, -9, 20, 21, 5, true, true);
+        c.fillStyle = "#94a3b8";
+        roundRect(c, -8, -14, 16, 5, 2, true, false);
+      } else if (shape === "battery") {
+        c.fillStyle = tint || "#7c3aed";
+        c.strokeStyle = "#ddd6fe";
+        c.lineWidth = 1.5;
+        roundRect(c, -13, -7, 24, 14, 2, true, true);
+        c.fillStyle = "#eab308";
+        c.fillRect(-13, -7, 7, 14);
+        c.fillStyle = "#e2e8f0";
+        c.fillRect(11, -3, 3, 6);
+      } else if (shape === "pouch") {
+        c.fillStyle = tint || "#8b5cf6";
+        c.strokeStyle = "#c4b5fd";
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-11, -12); c.lineTo(11, -12); c.lineTo(9, 12); c.lineTo(-9, 12); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = "rgba(255,255,255,0.28)";
+        c.fillRect(-7, -4, 14, 6);
+      } else if (shape === "tetra") {
+        c.fillStyle = tint || "#e2e8f0";
+        c.strokeStyle = "#f472b6";
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(-9, -8); c.lineTo(0, -15); c.lineTo(9, -8); c.lineTo(9, 12); c.lineTo(-9, 12); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = "#38bdf8";
+        c.fillRect(-9, -2, 18, 6);
+      } else if (shape === "lighter") {
+        c.fillStyle = tint || "#fb7185";
+        c.strokeStyle = "#fecdd3";
+        c.lineWidth = 1.4;
+        roundRect(c, -6, -8, 12, 20, 3, true, true);
+        c.fillStyle = "#cbd5e1";
+        roundRect(c, -6, -14, 12, 6, 1, true, false);
+      } else {
+        // foil ball / generic
+        c.fillStyle = tint || "#94a3b8";
+        c.strokeStyle = "#e2e8f0";
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-10, -4); c.lineTo(-4, -11); c.lineTo(6, -10); c.lineTo(11, 0); c.lineTo(5, 10); c.lineTo(-7, 9); c.closePath();
+        c.fill(); c.stroke();
+      }
+      c.restore();
+    }
+
+    function roundRect(c, x, y, w, h, r, fill, stroke) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+      if (fill) c.fill();
+      if (stroke) c.stroke();
+    }
+
+    function drawBackgroundGrid() {
+      ctx.fillStyle = "#070b13";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y < H; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+    }
+
+    function drawScannerArch() {
+      const sx = layout.scannerX;
+      const by = layout.beltY;
+
+      // Arco de cámara
+      ctx.save();
+      ctx.fillStyle = "#162033";
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      roundRect(ctx, sx - 58, by - 148, 116, 40, 8, true, true);
+
+      // Lente cámara CSI / USB
+      ctx.fillStyle = "#020617";
+      ctx.strokeStyle = "#00f5ff";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(sx, by - 110, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = state.scanFlash > 0.1 ? "#39ff14" : "#00f5ff";
+      ctx.beginPath(); ctx.arc(sx, by - 110, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Texto del escáner
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("CÁMARA + YOLOv8 EDGE", sx, by - 131);
+      ctx.fillStyle = "#00f5ff";
+      ctx.font = "600 9.5px ui-monospace, monospace";
+      ctx.fillText("DETECCIÓN ÓPTICA AR", sx, by - 118);
+
+      // Cono óptico de escaneo
+      const grad = ctx.createLinearGradient(sx, by - 100, sx, by - 4);
+      const alpha = 0.09 + state.scanFlash * 0.24;
+      grad.addColorStop(0, `rgba(0, 245, 255, ${alpha})`);
+      grad.addColorStop(1, "rgba(0, 245, 255, 0.01)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(sx - 10, by - 100);
+      ctx.lineTo(sx + 10, by - 100);
+      ctx.lineTo(sx + 56, by - 4);
+      ctx.lineTo(sx - 56, by - 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Línea láser animada
+      const scanY = by - 92 + ((performance.now() * 0.08) % 82);
+      ctx.strokeStyle = state.scanFlash > 0.1 ? "rgba(57,255,20,0.85)" : "rgba(0,245,255,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(sx - 44, scanY); ctx.lineTo(sx + 44, scanY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Cable CSI Cámara -> Raspberry Pi
+      ctx.strokeStyle = "rgba(0, 245, 255, 0.55)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sx + 58, by - 128);
+      ctx.lineTo(layout.rpiX - 24, by - 128);
+      ctx.lineTo(layout.rpiX - 24, layout.rpiY + 46);
+      ctx.lineTo(layout.rpiX, layout.rpiY + 46);
+      ctx.stroke();
+
+      ctx.fillStyle = "#67e8f9";
+      ctx.font = "600 9.5px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("CSI / USB Frame", sx + 66, by - 134);
+
+      ctx.restore();
+    }
+
+    function drawConveyorBelt() {
+      const { beltX1, beltX2, beltY, beltH, sensorX } = layout;
+      const bw = beltX2 - beltX1;
+
+      ctx.save();
+      // Patas metálicas
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(beltX1 + 26, beltY + beltH, 12, 72);
+      ctx.fillRect(beltX2 - 38, beltY + beltH, 12, 72);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(beltX1 + 14, beltY + beltH + 68, 36, 8);
+      ctx.fillRect(beltX2 - 50, beltY + beltH + 68, 36, 8);
+
+      // Cuerpo de la banda
+      ctx.fillStyle = "#111827";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      roundRect(ctx, beltX1, beltY, bw, beltH, 19, true, true);
+
+      // Superficie superior con chevrones animados
+      ctx.save();
+      roundRect(ctx, beltX1 + 6, beltY + 4, bw - 12, beltH - 8, 14, false, false);
+      ctx.clip();
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(beltX1, beltY + 4, bw, beltH - 8);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.32)";
+      ctx.lineWidth = 3;
+      for (let x = beltX1 - 36 + state.beltOffset; x < beltX2 + 36; x += 36) {
+        ctx.beginPath();
+        ctx.moveTo(x, beltY + 5);
+        ctx.lineTo(x + 10, beltY + beltH / 2);
+        ctx.lineTo(x, beltY + beltH - 5);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Rodillos giratorios (izquierdo y derecho)
+      [beltX1 + 19, beltX2 - 19].forEach((rx) => {
+        const ry = beltY + beltH / 2;
+        ctx.fillStyle = "#334155";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(rx, ry, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        const rot = (state.beltOffset / 36) * Math.PI * 2;
+        ctx.strokeStyle = "#00f5ff";
+        ctx.lineWidth = 2;
+        for (let k = 0; k < 3; k++) {
+          const a = rot + (k * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx + Math.cos(a) * 10, ry + Math.sin(a) * 10);
+          ctx.stroke();
+        }
+      });
+
+      // Sensor IR de posición antes del ServoMotor
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, sensorX - 24, beltY + beltH + 10, 48, 22, 5, true, true);
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "700 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("SENSOR IR", sensorX, beltY + beltH + 24);
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(sensorX, beltY + beltH + 10); ctx.lineTo(sensorX, beltY - 40); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Etiqueta de la banda
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("BANDA TRANSPORTADORA AUTOMATIZADA  ⟶  CLASIFICACIÓN POR GEMELO DIGITAL", (beltX1 + beltX2) / 2, beltY + beltH + 54);
+
+      ctx.restore();
+    }
+
+    function drawRaspberryPiAndWiring() {
+      const { rpiX, rpiY, rpiW, rpiH, servoX, servoY } = layout;
+
+      ctx.save();
+      // PCB verde oscuro estilo Raspberry Pi 4/5
+      ctx.fillStyle = "#0b3b24";
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 2;
+      roundRect(ctx, rpiX, rpiY, rpiW, rpiH, 10, true, true);
+
+      // Header 40 pines GPIO arriba
+      ctx.fillStyle = "#0f172a";
+      roundRect(ctx, rpiX + 12, rpiY + 8, 128, 16, 3, true, false);
+      for (let p = 0; p < 14; p++) {
+        const px = rpiX + 18 + p * 8.6;
+        ctx.fillStyle = p === 5 ? "#facc15" : p === 8 ? "#39ff14" : p === 9 ? "#ff1744" : "#94a3b8";
+        ctx.fillRect(px, rpiY + 11, 4, 4);
+        ctx.fillRect(px, rpiY + 17, 4, 4);
+      }
+
+      // Chip Broadcom ARM64
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, rpiX + 20, rpiY + 34, 52, 42, 4, true, true);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 8.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("BCM2712", rpiX + 46, rpiY + 53);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("ARM64", rpiX + 46, rpiY + 65);
+
+      // Título RPi
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Raspberry Pi 4 / 5", rpiX + 82, rpiY + 46);
+      ctx.fillStyle = "#86efac";
+      ctx.font = "600 9.5px ui-monospace, monospace";
+      ctx.fillText("GPIO 18 → PWM0 Servo", rpiX + 82, rpiY + 61);
+      ctx.fillText("GPIO 23/24 → HC-SR04", rpiX + 82, rpiY + 74);
+
+      // LEDs GPIO 27 (Verde) y GPIO 22 (Rojo)
+      const gOn = state.ledGreenTimer > 0;
+      const rOn = state.ledRedTimer > 0;
+
+      ctx.beginPath();
+      ctx.arc(rpiX + 28, rpiY + 96, 6, 0, Math.PI * 2);
+      ctx.fillStyle = gOn ? "#39FF14" : "#14532d";
+      if (gOn) { ctx.shadowColor = "#39FF14"; ctx.shadowBlur = 14; }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.beginPath();
+      ctx.arc(rpiX + 108, rpiY + 96, 6, 0, Math.PI * 2);
+      ctx.fillStyle = rOn ? "#FF00E5" : "#4c0519";
+      if (rOn) { ctx.shadowColor = "#FF00E5"; ctx.shadowBlur = 14; }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 9px ui-monospace, monospace";
+      ctx.fillText("GPIO27 OK", rpiX + 39, rpiY + 99);
+      ctx.fillText("GPIO22 HITL", rpiX + 119, rpiY + 99);
+
+      // Osciloscopio mini PWM debajo de la Raspberry Pi
+      const oscX = rpiX;
+      const oscY = rpiY + rpiH + 8;
+      const oscW = rpiW;
+      const oscH = 44;
+      ctx.fillStyle = "#050911";
+      ctx.strokeStyle = "rgba(0, 245, 255, 0.32)";
+      ctx.lineWidth = 1.2;
+      roundRect(ctx, oscX, oscY, oscW, oscH, 7, true, true);
+
+      const angle = Math.round(state.servoAngle);
+      const duty = 2.5 + (angle / 180) * 10;
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 9px ui-monospace, monospace";
+      ctx.fillText(`PWM 50Hz | Ángulo: ${angle}° | Duty: ${duty.toFixed(1)}%`, oscX + 8, oscY + 13);
+
+      // Onda cuadrada PWM en vivo
+      const waveYLow = oscY + 36;
+      const waveYHigh = oscY + 20;
+      const period = 42;
+      const highW = Math.max(5, (duty / 14) * period);
+      const catColor = (CATEGORIES[state.servoCommandCategory] || CATEGORIES["No Identificado"]).hex;
+      ctx.strokeStyle = catColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let wx = oscX + 10;
+      ctx.moveTo(wx, waveYLow);
+      for (let c = 0; c < 4; c++) {
+        ctx.lineTo(wx, waveYHigh);
+        ctx.lineTo(wx + highW, waveYHigh);
+        ctx.lineTo(wx + highW, waveYLow);
+        ctx.lineTo(wx + period, waveYLow);
+        wx += period;
+      }
+      ctx.stroke();
+
+      // Cableado físico GPIO 18 (Pin 12) -> ServoMotor
+      const wireStart = { x: rpiX + rpiW, y: rpiY + 56 };
+      const wireMid1 = { x: servoX, y: rpiY + 56 };
+      const wireEnd = { x: servoX, y: servoY - 46 };
+
+      // Cable GND + 5V + Señal PWM (3 hilos del servomotor)
+      const wires = [
+        { dx: -5, color: "#475569" }, // GND
+        { dx: 0,  color: "#ef4444" }, // 5V
+        { dx: 5,  color: "#facc15" }  // PWM GPIO 18
+      ];
+      wires.forEach((w) => {
+        ctx.strokeStyle = w.color;
+        ctx.lineWidth = w.dx === 5 ? 2.6 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(wireStart.x, wireStart.y + w.dx);
+        ctx.lineTo(wireMid1.x + w.dx, wireMid1.y + w.dx);
+        ctx.lineTo(wireEnd.x + w.dx, wireEnd.y);
+        ctx.stroke();
+      });
+
+      // Etiqueta del cable PWM
+      ctx.fillStyle = "#fde047";
+      ctx.font = "700 9.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("Señal PWM (GPIO 18)", (wireStart.x + wireMid1.x) / 2, wireStart.y - 10);
+
+      // Pulsos de datos viajando de la Raspberry Pi al ServoMotor
+      state.signalPulses.forEach((p) => {
+        let px, py;
+        if (p.t < 0.45) {
+          const u = p.t / 0.45;
+          px = wireStart.x + (wireMid1.x - wireStart.x) * u;
+          py = wireStart.y + 5;
+        } else {
+          const u = (p.t - 0.45) / 0.55;
+          px = wireMid1.x + 5;
+          py = wireMid1.y + 5 + (wireEnd.y - (wireMid1.y + 5)) * u;
+        }
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 10px ui-monospace, monospace";
+        ctx.fillText(`${p.angle}°`, px + 18, py + 3);
+      });
+
+      ctx.restore();
+    }
+
+    function drawServoMotorAndDiverter() {
+      const { servoX, servoY, binRects, hitlTray } = layout;
+
+      ctx.save();
+      // Guías sutiles desde el ServoMotor hacia cada carpeta
+      SORTABLE_NAMES.forEach((name) => {
+        const meta = CATEGORIES[name];
+        const b = binRects[name];
+        const isTarget = state.servoCommandCategory === name;
+        ctx.strokeStyle = isTarget ? meta.hex : `${meta.hex}2b`;
+        ctx.lineWidth = isTarget ? 2.6 : 1.2;
+        ctx.setLineDash(isTarget ? [] : [5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(servoX + 20, servoY);
+        ctx.quadraticCurveTo(servoX + 64, (servoY + b.entryY) / 2, b.entryX, b.entryY);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Canaleta hacia Bandeja HITL (0° Standby)
+      const isHitl = state.servoCommandCategory === "No Identificado";
+      ctx.strokeStyle = isHitl ? "#FF00E5" : "rgba(255, 0, 229, 0.28)";
+      ctx.lineWidth = isHitl ? 2.8 : 1.4;
+      ctx.setLineDash(isHitl ? [] : [5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(servoX, servoY + 26);
+      ctx.quadraticCurveTo(servoX + 10, servoY + 62, hitlTray.x + 52, hitlTray.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Arco transportador de grados (0° a 175°)
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(servoX, servoY, 44, -Math.PI * 0.48, Math.PI * 0.52);
+      ctx.stroke();
+
+      // Marcas de grados del arcoíris
+      const ticks = [
+        { deg: 0, color: "#FF00E5", rad: Math.PI * 0.45 },
+        { deg: 30, color: "#FF1744", rad: -Math.PI * 0.42 },
+        { deg: 60, color: "#FF9100", rad: -Math.PI * 0.27 },
+        { deg: 90, color: "#FFEA00", rad: -Math.PI * 0.12 },
+        { deg: 120, color: "#39FF14", rad: Math.PI * 0.03 },
+        { deg: 150, color: "#00F5FF", rad: Math.PI * 0.17 },
+        { deg: 175, color: "#7C4DFF", rad: Math.PI * 0.30 }
+      ];
+      ticks.forEach((tk) => {
+        const tx = servoX + Math.cos(tk.rad) * 44;
+        const ty = servoY + Math.sin(tk.rad) * 44;
+        ctx.fillStyle = tk.color;
+        ctx.beginPath(); ctx.arc(tx, ty, 3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Carcasa del ServoMotor (MG996R / SG90)
+      ctx.fillStyle = "#1d4ed8";
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 2;
+      roundRect(ctx, servoX - 24, servoY - 26, 48, 52, 8, true, true);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(servoX - 20, servoY - 6, 40, 14);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 8px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("MG996R", servoX, servoY + 3);
+
+      // Mapear ángulo lógico (0° -> abajo HITL; 30°..175° -> carpetas de arriba a abajo)
+      let visualRad;
+      if (state.servoAngle < 12) {
+        visualRad = Math.PI * 0.45; // Apuntando a la canaleta HITL
+      } else {
+        // Interpola 30°..175° en -0.42π .. +0.30π
+        const frac = Math.max(0, Math.min(1, (state.servoAngle - 30) / 145));
+        visualRad = -Math.PI * 0.42 + frac * (Math.PI * 0.72);
+      }
+
+      // Brazo desviador mecánico (compuerta del servomotor)
+      const activeColor = (CATEGORIES[state.servoCommandCategory] || CATEGORIES["No Identificado"]).hex;
+      ctx.save();
+      ctx.translate(servoX, servoY);
+      ctx.rotate(visualRad);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = activeColor;
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = activeColor;
+      ctx.shadowBlur = 12;
+      roundRect(ctx, -6, -6, 62, 12, 6, true, true);
+      ctx.shadowBlur = 0;
+
+      // Eje central metálico
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Lectura numérica del grado en tiempo real encima del servo
+      ctx.fillStyle = "#0b1222";
+      ctx.strokeStyle = activeColor;
+      ctx.lineWidth = 1.6;
+      roundRect(ctx, servoX - 42, servoY - 68, 84, 24, 6, true, true);
+      ctx.fillStyle = activeColor;
+      ctx.font = "800 12px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`SERVO ${Math.round(state.servoAngle)}°`, servoX, servoY - 52);
+
+      ctx.restore();
+    }
+
+    function drawFoldersAndHitlTray() {
+      const { binRects, hitlTray } = layout;
+
+      ctx.save();
+      // 1) Las 6 Carpetas / Contenedores de clasificación
+      SORTABLE_NAMES.forEach((name) => {
+        const meta = CATEGORIES[name];
+        const b = binRects[name];
+        const binState = state.bins[name];
+        const isActive = state.servoCommandCategory === name;
+
+        // Pestaña superior de carpeta
+        ctx.fillStyle = meta.hex;
+        roundRect(ctx, b.x + 8, b.y - 7, 46, 9, 3, true, false);
+
+        // Cuerpo de la carpeta/contenedor
+        ctx.fillStyle = binState.flash > 0 ? `${meta.hex}33` : "#111827";
+        ctx.strokeStyle = isActive || binState.flash > 0 ? meta.hex : `${meta.hex}77`;
+        ctx.lineWidth = isActive || binState.flash > 0 ? 2.4 : 1.4;
+        if (binState.flash > 0) {
+          ctx.shadowColor = meta.hex;
+          ctx.shadowBlur = 16;
+        }
+        roundRect(ctx, b.x, b.y, b.w, b.h, 8, true, true);
+        ctx.shadowBlur = 0;
+
+        // Barra lateral de color
+        ctx.fillStyle = meta.hex;
+        ctx.fillRect(b.x + 2, b.y + 4, 5, b.h - 8);
+
+        // Nombre + ángulo + contador
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 11.5px 'Segoe UI', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${name}`, b.x + 14, b.y + 17);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 9.5px ui-monospace, monospace";
+        ctx.fillText(`${meta.servo_angle}° · ${meta.train_class}/ · ${binState.fillPct.toFixed(0)}%`, b.x + 14, b.y + 33);
+
+        // Badge contador
+        ctx.fillStyle = meta.hex;
+        roundRect(ctx, b.x + b.w - 40, b.y + 10, 30, 24, 6, true, false);
+        ctx.fillStyle = meta.fg;
+        ctx.font = "800 12px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(String(binState.count), b.x + b.w - 25, b.y + 26);
+
+        // Mini-iconos de últimos ítems dentro
+        binState.recentShapes.slice(-3).forEach((sh, idx) => {
+          drawWasteVector(ctx, sh, b.x + b.w - 58 - idx * 17, b.y + 22, 0.45);
+        });
+      });
+
+      // 2) Bandeja / Carpeta de Revisión Human-in-the-Loop (HITL)
+      const hasPending = state.hitlQueue.length > 0;
+      ctx.fillStyle = hasPending ? "rgba(255, 0, 229, 0.10)" : "#101624";
+      ctx.strokeStyle = hasPending ? "#FF00E5" : "rgba(255, 0, 229, 0.45)";
+      ctx.lineWidth = hasPending ? 2.4 : 1.5;
+      if (hasPending) {
+        ctx.shadowColor = "rgba(255, 0, 229, 0.35)";
+        ctx.shadowBlur = 16;
+      }
+      roundRect(ctx, hitlTray.x, hitlTray.y, hitlTray.w, hitlTray.h, 11, true, true);
+      ctx.shadowBlur = 0;
+
+      // Encabezado bandeja HITL (adaptativo según ancho)
+      ctx.fillStyle = "#ff8af3";
+      ctx.font = "800 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "left";
+      const trayTitle =
+        hitlTray.w < 470
+          ? "🧑‍🔬 BANDEJA HITL (0° STANDBY · REVISIÓN)"
+          : "🧑‍🔬 BANDEJA HUMAN-IN-THE-LOOP (0° STANDBY · PENDIENTES)";
+      ctx.fillText(trayTitle, hitlTray.x + 12, hitlTray.y + 20);
+
+      // Contador grande en esquina superior derecha
+      ctx.fillStyle = "#FF00E5";
+      roundRect(ctx, hitlTray.x + hitlTray.w - 94, hitlTray.y + 8, 82, 24, 6, true, false);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 11.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`COLA: ${state.hitlQueue.length}`, hitlTray.x + hitlTray.w - 53, hitlTray.y + 24);
+
+      // Dibujar los objetos acumulados físicamente dentro de la bandeja HITL
+      if (state.hitlQueue.length === 0) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 11px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Sin objetos pendientes. Los objetos con baja certeza caerán y se acumularán aquí.", hitlTray.x + hitlTray.w / 2, hitlTray.y + 62);
+      } else {
+        const maxVisible = Math.floor((hitlTray.w - 28) / 48);
+        const visible = state.hitlQueue.slice(0, maxVisible);
+        visible.forEach((hItem, idx) => {
+          const ix = hitlTray.x + 32 + idx * 46;
+          const iy = hitlTray.y + 62;
+          const isSel = hItem.uid === state.selectedHitlId;
+
+          ctx.fillStyle = isSel ? "rgba(0, 245, 255, 0.22)" : "rgba(15, 23, 42, 0.85)";
+          ctx.strokeStyle = isSel ? "#00F5FF" : "#FF00E5";
+          ctx.lineWidth = isSel ? 2.2 : 1.2;
+          roundRect(ctx, ix - 20, iy - 22, 40, 44, 7, true, true);
+          drawWasteVector(ctx, hItem.shape, ix, iy - 3, 0.78);
+
+          ctx.fillStyle = isSel ? "#00F5FF" : "#ff9ef6";
+          ctx.font = "700 8.5px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(hItem.displayId, ix, iy + 18);
+        });
+        if (state.hitlQueue.length > maxVisible) {
+          ctx.fillStyle = "#ff9ef6";
+          ctx.font = "800 11px ui-monospace, monospace";
+          ctx.textAlign = "right";
+          ctx.fillText(`+${state.hitlQueue.length - maxVisible} más`, hitlTray.x + hitlTray.w - 14, hitlTray.y + 66);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawActiveItems() {
+      ctx.save();
+      state.items.forEach((it) => {
+        drawWasteVector(ctx, it.shape, it.x, it.y, 1.08);
+
+        if (it.detected) {
+          const meta = CATEGORIES[it.assignedCat] || CATEGORIES["No Identificado"];
+          // Silueta / Bounding box Neón AR
+          ctx.strokeStyle = meta.hex;
+          ctx.fillStyle = `${meta.hex}24`;
+          ctx.lineWidth = 2;
+          ctx.shadowColor = meta.hex;
+          ctx.shadowBlur = 10;
+          roundRect(ctx, it.x - 20, it.y - 20, 40, 40, 6, true, true);
+          ctx.shadowBlur = 0;
+
+          // Etiqueta superior compacta estilo visualizer.py
+          const tag = `${it.displayId} ${(it.confidence * 100).toFixed(0)}% · ${meta.servo_angle}°`;
+          ctx.font = "700 10px ui-monospace, monospace";
+          const tw = ctx.measureText(tag).width + 10;
+          ctx.fillStyle = meta.hex;
+          roundRect(ctx, it.x - tw / 2, it.y - 38, tw, 15, 4, true, false);
+          ctx.fillStyle = meta.fg;
+          ctx.textAlign = "center";
+          ctx.fillText(tag, it.x, it.y - 27);
+
+          // Insignia "DETECTADO" o "HITL"
+          if (it.stage === "belt" && it.x < layout.scannerX + 120) {
+            ctx.fillStyle = it.assignedCat === "No Identificado" ? "#FF00E5" : "#39FF14";
+            ctx.font = "800 9.5px ui-monospace, monospace";
+            ctx.fillText(it.assignedCat === "No Identificado" ? "⚠ REVISIÓN HITL" : "✓ DETECTADO", it.x, it.y + 32);
+          }
+        }
+      });
+
+      // Dibujar transferencias manuales (Humano -> Carpeta)
+      state.humanTransfers.forEach((tr) => {
+        const meta = CATEGORIES[tr.targetCat];
+        ctx.strokeStyle = meta.hex;
+        ctx.fillStyle = `${meta.hex}33`;
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = meta.hex;
+        ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(tr.x, tr.y, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+        drawWasteVector(ctx, tr.shape, tr.x, tr.y, 0.9);
+      });
+
+      // Efectos flotantes
+      state.effects.forEach((ef) => {
+        const alpha = Math.max(0, 1 - ef.age / 1.1);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = ef.color;
+        ctx.font = "800 12px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(ef.text, ef.x, ef.y);
+        ctx.globalAlpha = 1;
+      });
+      ctx.restore();
+    }
+
+    function render() {
+      drawBackgroundGrid();
+      drawConveyorBelt();
+      drawScannerArch();
+      drawRaspberryPiAndWiring();
+      drawFoldersAndHitlTray();
+      drawServoMotorAndDiverter();
+      drawActiveItems();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // Clic directo sobre la bandeja HITL en el canvas para seleccionar un objeto
+    canvas.addEventListener("click", (ev) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      const tray = layout.hitlTray;
+      if (mx >= tray.x && mx <= tray.x + tray.w && my >= tray.y && my <= tray.y + tray.h) {
+        const idx = Math.floor((mx - (tray.x + 12)) / 46);
+        if (idx >= 0 && idx < state.hitlQueue.length) {
+          selectHitlItem(state.hitlQueue[idx].uid);
+        }
+      }
+    });
+
+    // =========================================================================
+    // 9. ESTACIÓN HUMAN-IN-THE-LOOP (HITL) Y REENTRENAMIENTO DEL MODELO
+    // =========================================================================
+    function renderHitlQueue() {
+      elHitlBadge.textContent = `Pendientes HITL: ${state.hitlQueue.length}`;
+      if (state.hitlQueue.length === 0) {
+        elHitlQueue.innerHTML = `
+          <div class="hitl-empty">
+            No hay objetos pendientes en la bandeja HITL.<br />
+            Pulsa <strong>❓ Inyectar Objeto Ambiguo (HITL)</strong> o espera a que un residuo con baja confianza caiga en la bandeja.
+          </div>
+        `;
+        state.selectedHitlId = null;
+        updateInspectorUI();
+        return;
+      }
+
+      elHitlQueue.innerHTML = "";
+      state.hitlQueue.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "hitl-item" + (item.uid === state.selectedHitlId ? " selected" : "");
+        row.addEventListener("click", () => selectHitlItem(item.uid));
+
+        const thumb = document.createElement("canvas");
+        thumb.width = 44;
+        thumb.height = 44;
+        thumb.className = "hitl-thumb";
+        const tctx = thumb.getContext("2d");
+        drawWasteVector(tctx, item.shape, 22, 23, 0.95);
+
+        const info = document.createElement("div");
+        info.className = "hitl-item-info";
+        info.innerHTML = `
+          <div class="hitl-item-title">${item.displayId} · ${item.name}</div>
+          <div class="hitl-item-sub">Conf: <strong style="color:#ff8af3;">${(item.confidence * 100).toFixed(0)}%</strong> · Duda: ${item.guessCat} · ${item.timestamp}</div>
+        `;
+
+        row.appendChild(thumb);
+        row.appendChild(info);
+        elHitlQueue.appendChild(row);
+      });
+      updateInspectorUI();
+    }
+
+    function selectHitlItem(uid) {
+      state.selectedHitlId = uid;
+      const item = state.hitlQueue.find((x) => x.uid === uid);
+      if (item) {
+        state.chosenHumanCategory = item.trueCat; // Pre-sugerencia editable por el humano
+        elInspName.value = item.name;
+      }
+      renderHitlQueue();
+    }
+
+    function updateInspectorUI() {
+      const item = state.hitlQueue.find((x) => x.uid === state.selectedHitlId);
+      inspCtx.clearRect(0, 0, 112, 112);
+
+      // Botones de categoría
+      document.querySelectorAll(".cat-choice").forEach((btn) => {
+        btn.disabled = !item;
+        btn.classList.toggle("chosen", !!item && btn.dataset.cat === state.chosenHumanCategory);
+      });
+
+      if (!item) {
+        elInspTitle.textContent = "Ningún objeto seleccionado";
+        elInspSub.textContent = "Selecciona un elemento de la cola HITL para revisar su contorno y clasificarlo manualmente.";
+        elInspName.value = "";
+        elInspName.disabled = true;
+        elBtnApprove.disabled = true;
+        return;
+      }
+
+      const chosenMeta = CATEGORIES[state.chosenHumanCategory] || CATEGORIES["No Identificado"];
+      // Dibujar vista previa con contorno poligonal P1..P6 estilo hitl_click_canvas.py
+      inspCtx.fillStyle = "#060a13";
+      inspCtx.fillRect(0, 0, 112, 112);
+      drawWasteVector(inspCtx, item.shape, 56, 58, 2.35);
+
+      const poly = [
+        [24, 24], [56, 16], [88, 26], [90, 86], [56, 96], [22, 84]
+      ];
+      inspCtx.fillStyle = `${chosenMeta.hex}24`;
+      inspCtx.strokeStyle = chosenMeta.hex;
+      inspCtx.lineWidth = 2;
+      inspCtx.beginPath();
+      poly.forEach(([px, py], i) => (i === 0 ? inspCtx.moveTo(px, py) : inspCtx.lineTo(px, py)));
+      inspCtx.closePath();
+      inspCtx.fill();
+      inspCtx.stroke();
+
+      poly.forEach(([px, py], i) => {
+        inspCtx.fillStyle = "#ffffff";
+        inspCtx.beginPath(); inspCtx.arc(px, py, 3.2, 0, Math.PI * 2); inspCtx.fill();
+        inspCtx.fillStyle = chosenMeta.hex;
+        inspCtx.font = "700 8px ui-monospace, monospace";
+        inspCtx.fillText(`P${i + 1}`, px + 4, py - 3);
+      });
+
+      elInspTitle.textContent = `${item.displayId} · ${item.name}`;
+      elInspSub.innerHTML = `Certeza original: <strong style="color:#ff8af3;">${(item.confidence * 100).toFixed(0)}%</strong> · Sugerencia real esperada: <strong style="color:${CATEGORIES[item.trueCat].hex};">${item.trueCat}</strong>`;
+      elInspName.disabled = false;
+      elBtnApprove.disabled = !state.chosenHumanCategory;
+    }
+
+    // Acción humana: Clasificar, despachar a carpeta y guardar muestra para reentrenamiento
+    elBtnApprove.addEventListener("click", () => {
+      const idx = state.hitlQueue.findIndex((x) => x.uid === state.selectedHitlId);
+      if (idx === -1 || !state.chosenHumanCategory) return;
+
+      const item = state.hitlQueue.splice(idx, 1)[0];
+      const chosenCat = state.chosenHumanCategory;
+      const meta = CATEGORIES[chosenCat];
+      const customName = (elInspName.value || item.name).trim();
+      const sampleId = `SMP-${String(state.sampleSeq++).padStart(5, "0")}`;
+
+      state.hitlReviewedCount++;
+      state.pendingTrainingSamples.push({
+        sampleId,
+        key: item.key,
+        name: customName,
+        category: chosenCat,
+        trainClass: meta.train_class
+      });
+
+      // Mover el ServoMotor brevemente para reflejar el despacho y animar el viaje desde bandeja HITL -> Carpeta elegida
+      state.targetServoAngle = meta.servo_angle;
+      state.servoCommandCategory = chosenCat;
+      emitGpioSignal(meta.servo_angle, meta.hex);
+      state.ledGreenTimer = 1.2;
+
+      const tray = layout.hitlTray;
+      const bin = layout.binRects[chosenCat];
+      state.humanTransfers.push({
+        t: 0,
+        shape: item.shape,
+        displayId: item.displayId,
+        targetCat: chosenCat,
+        start: { x: tray.x + 60, y: tray.y + 42 },
+        ctrl: { x: layout.servoX + 75, y: (tray.y + bin.entryY) / 2 },
+        end: { x: bin.entryX + 26, y: bin.entryY },
+        x: tray.x + 60,
+        y: tray.y + 42
+      });
+
+      addLog(
+        "HUMANO HITL",
+        "#39FF14",
+        `Operador clasificó ${item.displayId} (${customName}) → <strong>${chosenCat}</strong> (${meta.folder}) · Guardado ${sampleId} para fine-tune`
+      );
+
+      // Seleccionar el siguiente elemento de la cola si existe
+      state.selectedHitlId = state.hitlQueue.length ? state.hitlQueue[0].uid : null;
+      if (state.selectedHitlId) {
+        const nxt = state.hitlQueue[0];
+        state.chosenHumanCategory = nxt.trueCat;
+        elInspName.value = nxt.name;
+      }
+      renderHitlQueue();
+      updateRetrainPanel();
+      updateKPIs();
+    });
+
+    // Reentrenamiento del modelo (Fine-Tune YOLOv8n-cls)
+    elBtnRetrain.addEventListener("click", () => {
+      if (state.retraining || state.pendingTrainingSamples.length === 0) return;
+      state.retraining = true;
+      elBtnRetrain.disabled = true;
+
+      const batch = [...state.pendingTrainingSamples];
+      const totalEpochs = 50;
+      let epoch = 0;
+
+      addLog(
+        "FINE-TUNE",
+        "#00F5FF",
+        `Iniciando <code>dividir_dataset.py</code> + <code>entrenar_yolo.py</code> con ${batch.length} muestra(s) HITL...`
+      );
+
+      const timer = setInterval(() => {
+        epoch += 5;
+        const pct = Math.min(100, (epoch / totalEpochs) * 100);
+        elRetrainProgress.style.width = `${pct}%`;
+        document.getElementById("retrainStatusText").innerHTML =
+          `Entrenando <code>YOLOv8n-cls</code> · Época <strong>${Math.min(epoch, totalEpochs)}/${totalEpochs}</strong> · Actualizando pesos <code>best.pt</code>...`;
+
+        if (epoch >= totalEpochs) {
+          clearInterval(timer);
+          state.retraining = false;
+          state.modelVersion++;
+          batch.forEach((s) => state.learnedKeys.add(s.key));
+          state.pendingTrainingSamples = [];
+
+          // Mejora realista de precisión Top-1
+          state.modelAccuracy = Math.min(98.9, +(state.modelAccuracy + Math.min(1.6, 0.45 * batch.length)).toFixed(2));
+          document.getElementById("modelVersionLabel").textContent = `best.pt v1.${state.modelVersion}`;
+          document.getElementById("modelAccLabel").textContent = `${state.modelAccuracy.toFixed(1)}%`;
+
+          addLog(
+            "MODELO LISTO",
+            "#39FF14",
+            `Fine-tune completado → <strong>best.pt v1.${state.modelVersion}</strong> (Top-1: ${state.modelAccuracy.toFixed(1)}%). Nuevos objetos ahora serán reconocidos automáticamente.`
+          );
+
+          setTimeout(() => { elRetrainProgress.style.width = "0%"; }, 900);
+          updateRetrainPanel();
+        }
+      }, 160);
+    });
+
+    function updateRetrainPanel() {
+      const n = state.pendingTrainingSamples.length;
+      elBtnRetrain.disabled = state.retraining || n === 0;
+      if (!state.retraining) {
+        document.getElementById("retrainStatusText").innerHTML =
+          `Muestras etiquetadas listas para reentrenar: <strong style="color:#39FF14;">${n}</strong> · ` +
+          (n > 0
+            ? `Pulsa <strong>Reentrenar Modelo</strong> para aplicar el aprendizaje al Gemelo Digital.`
+            : `Clasifica elementos de la cola HITL para acumular muestras de fine-tune.`);
+      }
+
+      if (state.learnedKeys.size === 0) {
+        elLearnedChips.innerHTML = `<span style="font-size:0.7rem; color:var(--muted);">Objetos aprendidos por HITL en esta sesión: ninguno todavía.</span>`;
+        elBtnTestLearned.style.display = "none";
+      } else {
+        const chips = [];
+        state.learnedKeys.forEach((k) => {
+          const tpl = ITEM_TEMPLATES.find((t) => t.key === k);
+          if (tpl) chips.push(`<span class="learned-chip">✓ ${tpl.name} → ${tpl.trueCat}</span>`);
+        });
+        elLearnedChips.innerHTML = chips.join("");
+        elBtnTestLearned.style.display = "inline-flex";
+      }
+    }
+
+    function updateFolderCards() {
+      SORTABLE_NAMES.forEach((name) => {
+        const meta = CATEGORIES[name];
+        const b = state.bins[name];
+        const cntEl = document.getElementById(`fcount-${meta.code}`);
+        const fillEl = document.getElementById(`ffill-${meta.code}`);
+        if (cntEl) cntEl.textContent = String(b.count);
+        if (fillEl) fillEl.style.width = `${Math.min(100, b.fillPct)}%`;
+      });
+    }
+
+    function updateKPIs() {
+      document.getElementById("kpiTotal").textContent = String(state.totalProcessed);
+      document.getElementById("kpiAuto").textContent = String(state.autoClassified);
+      const rate = state.totalProcessed > 0 ? Math.round((state.autoClassified / state.totalProcessed) * 100) : 0;
+      document.getElementById("kpiAutoRate").textContent = `${rate}% autonomía`;
+
+      document.getElementById("kpiHitlPending").textContent = String(state.hitlQueue.length);
+      document.getElementById("kpiHitlTotal").textContent =
+        `${state.hitlTotalFallen} caídos / ${state.hitlReviewedCount} clasificados`;
+
+      document.getElementById("kpiLatency").textContent =
+        state.lastLatencyMs > 0 ? `${state.lastLatencyMs.toFixed(0)} ms` : "—";
+
+      const dot = document.getElementById("simDot");
+      const stTxt = document.getElementById("simStateText");
+      if (!state.running) {
+        dot.className = "dot paused";
+        stTxt.textContent = "Pausada";
+      } else if (state.hitlQueue.length >= 3) {
+        dot.className = "dot alert";
+        stTxt.textContent = `Revisión HITL Sugerida (${state.hitlQueue.length})`;
+      } else {
+        dot.className = "dot";
+        stTxt.textContent = "Simulación Activa";
+      }
+    }
+
+    // =========================================================================
+    // 10. EVENTOS DE CONTROLES
+    // =========================================================================
+    elTogglePlay.addEventListener("click", () => {
+      state.running = !state.running;
+      elTogglePlay.textContent = state.running ? "⏸ Pausar" : "▶ Reanudar";
+      updateKPIs();
+    });
+
+    elAutoFeed.addEventListener("click", () => {
+      state.autoFeed = !state.autoFeed;
+      elAutoFeed.textContent = `🔄 Flujo Automático: ${state.autoFeed ? "ON" : "OFF"}`;
+    });
+
+    elSpawnRandom.addEventListener("click", () => spawnItem());
+    elSpawnAmb.addEventListener("click", () => spawnItem("HITL"));
+    elBtnTestLearned.addEventListener("click", () => spawnItem("LEARNED"));
+
+    document.querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => spawnItem(btn.dataset.spawn));
+    });
+
+    elSpeedSlider.addEventListener("input", () => {
+      state.speed = parseFloat(elSpeedSlider.value);
+      elSpeedVal.textContent = `${state.speed.toFixed(1)}x`;
+    });
+
+    elThreshSlider.addEventListener("input", () => {
+      const pct = parseInt(elThreshSlider.value, 10);
+      state.confThreshold = pct / 100;
+      elThreshVal.textContent = `${pct}%`;
+    });
+
+    elReset.addEventListener("click", () => {
+      state.items = [];
+      state.effects = [];
+      state.humanTransfers = [];
+      state.signalPulses = [];
+      state.hitlQueue = [];
+      state.hitlTotalFallen = 0;
+      state.hitlReviewedCount = 0;
+      state.selectedHitlId = null;
+      state.pendingTrainingSamples = [];
+      state.learnedKeys.clear();
+      state.totalProcessed = 0;
+      state.autoClassified = 0;
+      state.seq = 1;
+      state.sampleSeq = 1;
+      state.modelVersion = 0;
+      state.modelAccuracy = 92.74;
+      state.servoAngle = 0;
+      state.targetServoAngle = 0;
+      state.servoCommandCategory = "No Identificado";
+      state.eventLog = [];
+
+      SORTABLE_NAMES.forEach((n) => {
+        state.bins[n] = { count: 0, fillPct: 12.0, flash: 0, recentShapes: [] };
+      });
+      document.getElementById("modelVersionLabel").textContent = "best.pt v1.0";
+      document.getElementById("modelAccLabel").textContent = "92.7%";
+
+      updateFolderCards();
+      renderHitlQueue();
+      updateRetrainPanel();
+      updateMqttPayload(null, "STANDBY");
+      updateKPIs();
+      addLog("SISTEMA", "#00F5FF", "Simulación reiniciada. Esperando residuos en banda transportadora...");
+    });
+
+    // Arranque inicial con un residuo listo para demostración inmediata
+    addLog("SISTEMA", "#00F5FF", "Gemelo Digital Neuro_Trash_YL conectado a Raspberry Pi 4/5 (GPIO 18 PWM0).");
+    updateMqttPayload(null, "STANDBY");
+    updateKPIs();
+    updateRetrainPanel();
+    spawnItem("Plástico");
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
