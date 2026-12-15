@@ -9,8 +9,12 @@ Muestra los Frames con los 7 colores del Arcoíris, métricas de precisión, tel
 y el estado de los pines GPIO de la Raspberry Pi 4/5.
 """
 
+import hashlib
+import os
 import time
 from pathlib import Path
+
+os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")
 
 import cv2
 import numpy as np
@@ -28,12 +32,43 @@ from config.settings import (
 )
 from src.camera_sources import (
     is_vdo_ninja_url,
+    list_camera_catalog,
     normalize_phone_stream_url,
     normalize_vdo_ninja_url_for_obs,
     open_video_source,
+    physical_usb_camera_names,
     probe_available_cameras,
 )
 from src.detector import NeuroTrashDetector
+from src.hitl import (
+    NEW_OBJECT_TYPE,
+    REVIEWABLE_CATEGORIES,
+    attach_entity_ids,
+    catalog_stats,
+    detection_points,
+    draw_points_preview,
+    infer_train_class,
+    load_catalog,
+    object_type_options,
+    points_to_bbox,
+    prepare_dataset,
+    retrain_running,
+    save_reviews,
+    start_retrain,
+)
+from src.hitl_click_canvas import (
+    clear_hitl_points,
+    clickable_mask_frame,
+    densify_hitl_points,
+    restore_hitl_points,
+)
+
+SOURCE_CAMERA = "📷 Cámara Instalada (USB / CSI / OBS)"
+SOURCE_PHONE = "📱 Vínculo de Sitio Web / Teléfono (URL / VDO.Ninja)"
+SOURCE_HITL = "🖼️ Laboratorio e entrenamiento HITL"
+SOURCE_SIMULATION = "🏭 Simulación Banda + Servo RPi + HITL"
+SOURCE_OPTIONS = [SOURCE_CAMERA, SOURCE_PHONE, SOURCE_HITL, SOURCE_SIMULATION]
+SIMULATION_HTML_PATH = Path(__file__).resolve().parent / "simulacion_gemelo_digital.html"
 from src.telemetry import EdgeTelemetryManager
 from src.visualizer import draw_hud
 
@@ -57,7 +92,8 @@ st.markdown(
         font-size: 0.85rem;
         margin-right: 6px;
         margin-bottom: 6px;
-        border: 1px solid rgba(255,255,255,0.22);
+        border: 1px solid rgba(255,255,255,0.45);
+        box-shadow: 0 0 10px currentColor;
     }
     .metric-card {
         background: rgba(28, 31, 42, 0.75);
@@ -73,19 +109,143 @@ st.markdown(
 
 
 @st.cache_resource(show_spinner="Cargando modelos YOLO (Detección + Clasificador de Materiales 92.7%)...")
-def get_cached_detector(mode: str) -> NeuroTrashDetector:
+def get_cached_detector(mode: str, _prompt_pack: str = "v2") -> NeuroTrashDetector:
     return NeuroTrashDetector(detector_mode=mode)
 
 
 if "telemetry" not in st.session_state:
     st.session_state.telemetry = EdgeTelemetryManager()
-if "detected_cameras" not in st.session_state:
-    st.session_state.detected_cameras = [
-        {"index": 0, "label": "Cámara #0 (Principal / OBS Virtual Camera si no hay otra webcam)"},
-        {"index": 1, "label": "Cámara #1 (Secundaria / OBS Virtual Camera)"},
-        {"index": 2, "label": "Cámara #2 (Auxiliar / Virtual)"},
-        {"index": "obs_auto", "label": "🖥️ Captura Directa de Ventana OBS / VDO.Ninja (Sin Driver)"},
-    ]
+st.session_state.setdefault("camera_catalog", {"usb": [], "obs": []})
+st.session_state.setdefault("cameras_scanned", False)
+st.session_state.setdefault("detected_cameras", [])
+st.session_state.setdefault("hitl_points", {})
+st.session_state.setdefault("hitl_points_orig", {})
+
+if st.session_state.pop("go_hitl", False):
+    st.session_state.source_type = SOURCE_HITL
+    st.session_state.hitl_image_source = "capture"
+    st.session_state.run_live = False
+
+
+def _release_live_cap() -> None:
+    cap = st.session_state.pop("live_cap", None)
+    st.session_state.pop("live_cap_key", None)
+    if cap is not None:
+        try:
+            cap.release()
+        except Exception:
+            pass
+
+
+def _get_live_cap(source, source_kind: str):
+    key = (str(source), source_kind)
+    cap = st.session_state.get("live_cap")
+    if cap is not None and st.session_state.get("live_cap_key") == key and cap.isOpened():
+        return cap
+    _release_live_cap()
+    cap = open_video_source(source, allow_fallback_index=False, source_kind=source_kind)
+    st.session_state.live_cap = cap
+    st.session_state.live_cap_key = key
+    return cap
+
+
+def _on_run_live_change() -> None:
+    if not st.session_state.get("run_live"):
+        _release_live_cap()
+
+
+def _send_frame_to_hitl(frame: np.ndarray, detections: list, name: str, latency_ms: float) -> None:
+    """Congela el frame actual y abre el laboratorio HITL para etiquetar máscara y categoría."""
+    points = {}
+    originals = {}
+    for det in detections:
+        pts = detection_points(det)
+        points[det["display_id"]] = pts
+        originals[det["display_id"]] = [list(p) for p in pts]
+    st.session_state.hitl_capture = {
+        "frame": frame.copy(),
+        "detections": detections,
+        "name": name,
+        "latency": latency_ms,
+    }
+    st.session_state.hitl_fingerprint = None
+    st.session_state.hitl_points = points
+    st.session_state.hitl_points_orig = originals
+    st.session_state.go_hitl = True
+    _release_live_cap()
+
+
+def _on_send_live_frame_to_hitl() -> None:
+    """on_click corre antes de instanciar el toggle run_live."""
+    last_frame = st.session_state.get("live_last_frame")
+    if last_frame is None:
+        st.session_state.hitl_no_frame = True
+        return
+    st.session_state.pop("hitl_no_frame", None)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    _send_frame_to_hitl(
+        last_frame,
+        st.session_state.get("live_last_dets") or [],
+        f"live_{stamp}.jpg",
+        float(st.session_state.get("live_last_latency") or 0.0),
+    )
+
+
+def _refresh_camera_catalog() -> None:
+    catalog = list_camera_catalog(max_index=6)
+    st.session_state.camera_catalog = catalog
+    st.session_state.detected_cameras = catalog["usb"] + catalog["obs"]
+    st.session_state.cameras_scanned = True
+
+
+@st.fragment(run_every=0.12)
+def render_live_local_camera():
+    source = st.session_state.live_source
+    kind = st.session_state.live_kind
+    label = st.session_state.live_label
+    frame_slot = st.session_state.live_frame_slot
+    telemetry_slot = st.session_state.live_telemetry_slot
+    cap = _get_live_cap(source, kind)
+    if not cap.isOpened():
+        usb_names = physical_usb_camera_names()
+        if kind == "usb":
+            extra = f" Windows ve: {', '.join(usb_names)}." if usb_names else ""
+            frame_slot.error(
+                "No se pudo abrir la cámara USB seleccionada." + extra
+                + " Cierra otras pestañas de esta app, Chrome o la app Cámara, y pulsa Escanear."
+            )
+        else:
+            frame_slot.error(
+                "No se pudo abrir la fuente OBS. Inicia la cámara virtual en OBS o deja visible la ventana de OBS."
+            )
+        return
+
+    ok, frame = cap.read()
+    if not ok or frame is None:
+        frame_slot.warning("La fuente seleccionada no está enviando fotogramas.")
+        _release_live_cap()
+        return
+
+    live_detector = get_cached_detector(st.session_state.get("live_detector_mode", "world_hybrid"))
+    live_detector.conf_threshold = st.session_state.get("live_conf", live_detector.conf_threshold)
+    live_detector.unknown_threshold = st.session_state.get("live_unknown", live_detector.unknown_threshold)
+    live_detector.stabilizer.window_size = st.session_state.get(
+        "live_stability", live_detector.stabilizer.window_size
+    )
+    live_detector.use_stabilizer = True
+    detections, latency_ms = live_detector.analyze_frame(frame, enable_fallback_roi=True)
+    payload = st.session_state.telemetry.record_frame_event(detections, latency_ms)
+    annotated = draw_hud(frame, detections, latency_ms, show_legend=True)
+    frame_slot.image(
+        cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB),
+        caption=f"{label} · {latency_ms:.1f} ms",
+        width="stretch",
+        alt=f"Detección en vivo desde {label}",
+    )
+    st.session_state.live_last_frame = frame.copy()
+    st.session_state.live_last_dets = detections
+    st.session_state.live_last_latency = latency_ms
+    render_telemetry_panel(telemetry_slot, payload, detections)
 
 
 # ============================================================================
@@ -98,12 +258,8 @@ with st.sidebar:
     st.subheader("1. Fuente de Video / Cámara")
     source_type = st.radio(
         "Selecciona el origen de captura:",
-        options=[
-            "📷 Cámara Instalada (USB / CSI / OBS)",
-            "📱 Vínculo de Sitio Web / Teléfono (URL / VDO.Ninja)",
-            "🖼️ Laboratorio de Imágenes / Pruebas",
-        ],
-        index=0,
+        options=SOURCE_OPTIONS,
+        key="source_type",
     )
 
     st.divider()
@@ -146,14 +302,33 @@ with st.sidebar:
     badges_html = ""
     for cat_name, meta in CATEGORIES.items():
         hex_c = meta["hex"]
-        text_c = "#111111" if cat_name in {"Papel/Cartón", "Orgánico", "Vidrio"} else "#FFFFFF"
+        text_c = meta.get("label_fg", "#FFFFFF")
         badges_html += (
-            f'<div class="rainbow-badge" style="background-color:{hex_c}; color:{text_c};">'
-            f'{cat_name} • {meta["rainbow_name"].split(" ")[0]}'
+            f'<div class="rainbow-badge" style="background-color:{hex_c}; color:{text_c}; '
+            f'text-shadow: 0 0 8px {hex_c};">'
+            f'{meta["category_id"]} · {cat_name}'
             f"</div>"
         )
     st.markdown(badges_html, unsafe_allow_html=True)
 
+
+# ============================================================================
+# MODO 4: SIMULACIÓN GEMELO DIGITAL + BANDA + SERVO RASPBERRY PI + HITL
+# ============================================================================
+if source_type == SOURCE_SIMULATION:
+    _release_live_cap()
+    st.markdown("## 🏭 Simulación del Gemelo Digital: Banda Transportadora, ServoMotor RPi y Human-in-the-Loop")
+    st.caption(
+        "Visualización interactiva en tiempo real: detección óptica YOLOv8 → transporte en banda → "
+        "señal PWM en Raspberry Pi (`GPIO 18`) → ángulo del ServoMotor hacia cada carpeta destino → "
+        "acumulación y clasificación humana (HITL) con reentrenamiento del modelo."
+    )
+    if SIMULATION_HTML_PATH.exists():
+        sim_html = SIMULATION_HTML_PATH.read_text(encoding="utf-8")
+        st.components.v1.html(sim_html, height=1180, scrolling=True)
+    else:
+        st.error(f"No se encontró el archivo de simulación: `{SIMULATION_HTML_PATH}`.")
+    st.stop()
 
 # Inicializar y sincronizar parámetros del detector
 detector = get_cached_detector(detector_mode)
@@ -195,14 +370,16 @@ def render_telemetry_panel(container, payload: dict, detections: list) -> None:
         if detections:
             for idx, det in enumerate(detections, start=1):
                 hex_c = det["hex_color"]
+                display_id = det.get("display_id", f"#{idx}")
+                category_id = det.get("category_id", "")
                 st.markdown(
                     f"""
-                    <div class="metric-card" style="border-left: 7px solid {hex_c};">
-                        <strong style="font-size:1.05rem;">#{idx} {det['category']} — {det['subtype']}</strong>
+                    <div class="metric-card" style="border-left: 7px solid {hex_c}; box-shadow: 0 0 12px {hex_c}55;">
+                        <strong style="font-size:1.05rem;">{display_id} {det['category']} — {det['subtype']}</strong>
                         <span style="float:right; background:{hex_c}; color:#111; padding:2px 8px; border-radius:4px; font-weight:700;">
                             {det['confidence']*100:.1f}%
                         </span><br/>
-                        <small>🎨 Frame: <b>{det['rainbow_color_name']}</b> | 🗑️ Destino: <b>{det['container']}</b></small>
+                        <small>ID: <b>{category_id}</b> | Frame: <b>{det['rainbow_color_name']}</b> | Destino: <b>{det['container']}</b></small>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -215,91 +392,113 @@ def render_telemetry_panel(container, payload: dict, detections: list) -> None:
             st.progress(int(min(100, fill_pct)), text=f"{cat_name}: {fill_pct:.1f}%")
 
         with st.expander("🔌 Ver Payload MQTT JSON (Node-RED / ThingsBoard)", expanded=False):
-            st.code(telemetry.format_mqtt_json(payload), language="json")
+            st.code(st.session_state.telemetry.format_mqtt_json(payload), language="json")
 
 
 # ============================================================================
-# MODO 1: CÁMARA INSTALADA (USB / RASPBERRY PI CSI / OBS VIRTUAL CAMERA)
+# MODO 1: CÁMARA USB O CÁMARA OBS (FUENTES SEPARADAS)
 # ============================================================================
-if source_type.startswith("📷"):
+if source_type == SOURCE_CAMERA:
+    if not st.session_state.cameras_scanned:
+        with st.spinner("Buscando cámaras USB y fuentes OBS..."):
+            _refresh_camera_catalog()
+
     with col_video:
-        st.subheader("📷 Captura desde Cámara Instalada o Virtual (OBS)")
+        st.subheader("Captura desde cámara USB u OBS")
+        camera_kind = st.segmented_control(
+            "Tipo de fuente",
+            options=["usb", "obs"],
+            format_func=lambda kind: "Cámara USB" if kind == "usb" else "Cámara OBS",
+            default="usb",
+            required=True,
+            key="camera_kind",
+            width="stretch",
+        )
         c_scan, c_select = st.columns([1, 2])
         with c_scan:
-            if st.button("🔍 Escanear cámaras del sistema", use_container_width=True):
-                found = probe_available_cameras(max_index=5)
-                if found:
-                    st.session_state.detected_cameras = found
-                    st.success(f"Se detectaron {len(found)} cámara(s).")
-                else:
-                    st.warning("No se detectaron cámaras activas en los índices 0..4.")
+            if st.button("Escanear dispositivos", width="stretch"):
+                _release_live_cap()
+                _refresh_camera_catalog()
+                st.success("Catálogo de cámaras actualizado.")
 
+        catalog = st.session_state.camera_catalog
+        cam_options = catalog.get(camera_kind, [])
         with c_select:
-            cam_options = st.session_state.detected_cameras
-            selected_cam = st.selectbox(
-                "Selecciona el índice o ventana de cámara:",
-                options=cam_options,
-                format_func=lambda item: item["label"],
-            )
-            cam_source = selected_cam["index"]
+            if cam_options:
+                labels = [item["label"] for item in cam_options]
+                selected_label = st.selectbox(
+                    "Dispositivo de esta fuente",
+                    options=labels,
+                    key=f"selected_{camera_kind}_label",
+                )
+                selected_cam = next(item for item in cam_options if item["label"] == selected_label)
+            else:
+                selected_cam = {
+                    "index": "usb_auto" if camera_kind == "usb" else "obs_auto",
+                    "label": "Fuente automática",
+                    "kind": camera_kind,
+                }
+                st.warning("No hay dispositivos en esta categoría. Pulsa Escanear dispositivos.")
 
-        run_live = st.toggle("▶️ Iniciar Detección en Tiempo Real (Frames Arcoíris)", value=False)
+        if camera_kind == "usb":
+            usb_names = physical_usb_camera_names()
+            if usb_names:
+                st.caption("USB detectadas por Windows: " + ", ".join(usb_names))
+            open_usb = [c for c in catalog.get("usb", []) if c.get("index") not in {"usb_auto"}]
+            if usb_names and not open_usb:
+                st.warning(
+                    "La cámara USB está conectada, pero otra app la está usando. "
+                    "Cierra Chrome u otras pestañas de esta app y vuelve a escanear."
+                )
+        else:
+            st.caption("Esta opción usa OBS Virtual Camera o la ventana de OBS, nunca la webcam USB.")
+
+        run_live = st.toggle(
+            "Iniciar detección en tiempo real",
+            key="run_live",
+            on_change=_on_run_live_change,
+        )
+        if st.session_state.pop("hitl_no_frame", False):
+            st.warning("Aún no hay un fotograma. Espera un segundo con la detección activa.")
+        st.button(
+            "Enviar frame a entrenamiento HITL",
+            icon=":material/photo_camera:",
+            key="live_send_hitl",
+            width="stretch",
+            disabled=not run_live,
+            on_click=_on_send_live_frame_to_hitl,
+        )
         frame_placeholder = st.empty()
 
     telemetry_placeholder = col_telemetry.empty()
+    frame_placeholder.caption("Vista de la fuente seleccionada")
+    telemetry_placeholder.caption("Telemetría")
+
+    st.session_state.live_source = selected_cam["index"]
+    st.session_state.live_kind = camera_kind
+    st.session_state.live_label = selected_cam["label"]
+    st.session_state.live_frame_slot = frame_placeholder
+    st.session_state.live_telemetry_slot = telemetry_placeholder
+    st.session_state.live_detector_mode = detector_mode
+    st.session_state.live_conf = conf_threshold
+    st.session_state.live_unknown = unknown_threshold
+    st.session_state.live_stability = stability_window
 
     if run_live:
-        detector.use_stabilizer = True
-        cap = open_video_source(cam_source, allow_fallback_index=True)
-        if not cap.isOpened():
-            with col_video:
-                st.error(
-                    f"No se pudo abrir la fuente `{cam_source}`. "
-                    "Haz clic en **🔍 Escanear cámaras del sistema** arriba para detectar automáticamente en qué índice está OBS o tu ventana de OBS."
-                )
-        else:
-            while run_live:
-                ok, frame = cap.read()
-                if not ok or frame is None:
-                    with col_video:
-                        st.warning("No se pudo leer fotograma de la cámara.")
-                    break
-
-                detections, latency_ms = detector.analyze_frame(frame, enable_fallback_roi=False)
-                payload = telemetry.record_frame_event(detections, latency_ms)
-                annotated = draw_hud(frame, detections, latency_ms, show_legend=True)
-                annotated_rgb = cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB)
-
-                frame_placeholder.image(
-                    annotated_rgb,
-                    caption=f"Fuente en vivo ({selected_cam['label']}) | Latencia Edge: {latency_ms:.1f} ms",
-                    use_container_width=True,
-                )
-                render_telemetry_panel(telemetry_placeholder, payload, detections)
-                time.sleep(0.01)
-            cap.release()
+        render_live_local_camera()
     else:
+        _release_live_cap()
         with col_video:
             st.info(
-                "Activa el interruptor **▶️ Iniciar Detección en Tiempo Real** para abrir la cámara seleccionada, "
-                "o usa la captura instantánea del navegador aquí abajo:"
+                "Elige **Cámara USB** o **Cámara OBS** y activa la detección. "
+                "La vista mostrará solo la fuente seleccionada."
             )
-            snap = st.camera_input("📸 Captura rápida desde cámara del navegador")
-            if snap is not None:
-                file_bytes = np.asarray(bytearray(snap.read()), dtype=np.uint8)
-                frame = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
-                detector.use_stabilizer = False
-                detections, latency_ms = detector.analyze_frame(frame, enable_fallback_roi=True)
-                payload = telemetry.record_frame_event(detections, latency_ms)
-                annotated = draw_hud(frame, detections, latency_ms, show_legend=True)
-                st.image(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB), use_container_width=True)
-                render_telemetry_panel(telemetry_placeholder, payload, detections)
 
 
 # ============================================================================
 # MODO 2: VÍNCULO DE SITIO WEB / TELÉFONO (IP WEBCAM, DROIDCAM, VDO.NINJA)
 # ============================================================================
-elif source_type.startswith("📱"):
+elif source_type == SOURCE_PHONE:
     with col_video:
         st.subheader("📱 Conectar Cámara del Teléfono mediante Vínculo Web")
         phone_method = st.tabs(
@@ -408,7 +607,7 @@ elif source_type.startswith("📱"):
                         with col_video:
                             st.warning("Fin del stream o pérdida de señal con el teléfono.")
                         break
-                    detections, latency_ms = detector.analyze_frame(frame, enable_fallback_roi=False)
+                    detections, latency_ms = detector.analyze_frame(frame, enable_fallback_roi=True)
                     payload = telemetry.record_frame_event(detections, latency_ms)
                     annotated = draw_hud(frame, detections, latency_ms, show_legend=True)
                     url_frame_placeholder.image(
@@ -422,7 +621,7 @@ elif source_type.startswith("📱"):
 
     elif start_vdo_obs:
         detector.use_stabilizer = True
-        cap = open_video_source(int(obs_cam_idx))
+        cap = open_video_source(int(obs_cam_idx), allow_fallback_index=False, source_kind="obs")
         if not cap.isOpened():
             with col_video:
                 st.error(
@@ -434,7 +633,7 @@ elif source_type.startswith("📱"):
                 ok, frame = cap.read()
                 if not ok or frame is None:
                     break
-                detections, latency_ms = detector.analyze_frame(frame, enable_fallback_roi=False)
+                detections, latency_ms = detector.analyze_frame(frame, enable_fallback_roi=True)
                 payload = telemetry.record_frame_event(detections, latency_ms)
                 annotated = draw_hud(frame, detections, latency_ms, show_legend=True)
                 vdo_frame_placeholder.image(
@@ -459,50 +658,357 @@ elif source_type.startswith("📱"):
 
 
 # ============================================================================
-# MODO 3: LABORATORIO DE IMÁGENES / COMPARATIVA DE PRECISIÓN
+# MODO 3: LABORATORIO + HUMAN-IN-THE-LOOP
 # ============================================================================
 else:
     telemetry_placeholder = col_telemetry.empty()
     with col_video:
-        st.subheader("🖼️ Evaluación de Precisión sobre Imágenes de Prueba")
+        st.subheader("Laboratorio e entrenamiento human-in-the-loop")
+        st.caption(
+            "Captura un frame, toma una foto o súbela. Luego corrige los puntos del "
+            "contorno (máscara) y elige categoría + tipo de objeto para entrenar."
+        )
         test_files = sorted(
             p for p in TEST_IMAGES_DIR.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".bmp"}
         ) if TEST_IMAGES_DIR.exists() else []
 
-        img_source_opt = st.radio(
-            "Origen de la imagen:",
-            options=["Imágenes del repositorio (dataset/img_test)", "Subir una imagen propia"],
-            horizontal=True,
+        source_labels = {
+            "capture": "Frame de video / captura",
+            "camera": "Foto del dispositivo",
+            "upload": "Subir archivo",
+            "repo": "Imágenes del repositorio",
+        }
+        source_choices = ["capture", "camera", "upload", "repo"]
+        if "hitl_capture" not in st.session_state:
+            source_choices = ["camera", "upload", "repo"]
+        img_source_opt = st.segmented_control(
+            "Origen de la imagen",
+            options=source_choices,
+            format_func=lambda opt: source_labels[opt],
+            default=source_choices[0],
+            required=True,
+            key="hitl_image_source",
         )
 
         selected_bgr = None
         caption_name = ""
+        incoming_dets = None
+        incoming_latency = None
 
-        if img_source_opt.startswith("Imágenes") and test_files:
+        if img_source_opt == "capture" and "hitl_capture" in st.session_state:
+            captured = st.session_state.hitl_capture
+            selected_bgr = captured["frame"]
+            caption_name = captured["name"]
+            incoming_dets = captured.get("detections")
+            incoming_latency = captured.get("latency")
+        elif img_source_opt == "camera":
+            st.caption("Pausa la detección en vivo si la cámara USB queda ocupada.")
+            snapshot = st.camera_input(
+                "Tomar foto del dispositivo",
+                key="hitl_device_camera",
+                help="Usa la webcam del navegador o el teléfono para una foto de entrenamiento.",
+            )
+            if snapshot is not None:
+                file_bytes = np.asarray(bytearray(snapshot.getvalue()), dtype=np.uint8)
+                selected_bgr = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+                caption_name = snapshot.name or "foto_dispositivo.jpg"
+        elif img_source_opt == "repo" and test_files:
             chosen_path = st.selectbox(
-                "Selecciona una imagen de prueba:",
+                "Selecciona una imagen de prueba",
                 options=test_files,
                 format_func=lambda p: p.name,
             )
             selected_bgr = cv2.imread(str(chosen_path))
             caption_name = chosen_path.name
+        elif img_source_opt == "repo":
+            st.warning("No hay fotos en dataset/img_test.")
         else:
-            uploaded = st.file_uploader("Sube una fotografía de residuos (JPG, PNG):", type=["jpg", "jpeg", "png"])
+            uploaded = st.file_uploader(
+                "Sube una fotografía de residuos",
+                type=["jpg", "jpeg", "png"],
+            )
             if uploaded is not None:
                 file_bytes = np.asarray(bytearray(uploaded.read()), dtype=np.uint8)
                 selected_bgr = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
                 caption_name = uploaded.name
 
         if selected_bgr is not None:
-            detector.use_stabilizer = False
-            detector.reset_tracker()
-            detections, latency_ms = detector.analyze_frame(selected_bgr, enable_fallback_roi=True)
+            fingerprint = hashlib.md5(
+                f"{caption_name}:{selected_bgr.shape}:{selected_bgr.mean():.2f}".encode()
+            ).hexdigest()[:10]
+            if st.session_state.get("hitl_fingerprint") != fingerprint:
+                if incoming_dets is not None:
+                    detections = incoming_dets
+                    latency_ms = float(incoming_latency or 0.0)
+                else:
+                    detector.use_stabilizer = False
+                    detector.reset_tracker()
+                    detections, latency_ms = detector.analyze_frame(
+                        selected_bgr, enable_fallback_roi=True
+                    )
+                st.session_state.hitl_fingerprint = fingerprint
+                st.session_state.hitl_detections = detections
+                st.session_state.hitl_latency = latency_ms
+                st.session_state.hitl_frame = selected_bgr
+                st.session_state.hitl_name = caption_name
+                points_map = {}
+                orig_map = {}
+                for det in detections:
+                    pts = detection_points(det)
+                    points_map[det["display_id"]] = pts
+                    orig_map[det["display_id"]] = [list(p) for p in pts]
+                st.session_state.hitl_points = points_map
+                st.session_state.hitl_points_orig = orig_map
+
+            detections = st.session_state.hitl_detections
+            latency_ms = st.session_state.hitl_latency
+            for det in detections:
+                pts = st.session_state.hitl_points.get(det["display_id"])
+                if pts and len(pts) >= 3:
+                    det["contour"] = np.array(pts, dtype=np.int32).reshape(-1, 1, 2)
+                    det["bbox"] = points_to_bbox(pts)
             payload = telemetry.record_frame_event(detections, latency_ms)
             annotated = draw_hud(selected_bgr, detections, latency_ms, show_legend=True)
 
             st.image(
                 cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB),
-                caption=f"Resultado con Frames Arcoíris: {caption_name} ({latency_ms:.1f} ms)",
-                use_container_width=True,
+                caption=f"{caption_name} · {latency_ms:.1f} ms",
+                width="stretch",
+                alt=f"Detección anotada de {caption_name} con IDs de categoría",
             )
+
+            if st.button("Agregar objeto manual", icon=":material/add:", key=f"hitl_add_{fingerprint}"):
+                h, w = selected_bgr.shape[:2]
+                box = (int(w * 0.25), int(h * 0.25), int(w * 0.75), int(h * 0.75))
+                new_det = {
+                    "bbox": box,
+                    "contour": None,
+                    "category": "No Identificado",
+                    "subtype": "Nuevo objeto",
+                    "confidence": 0.0,
+                    "rainbow_color_name": "Magenta neón (Arcoíris #7)",
+                    "hex_color": "#FF00E5",
+                    "container": "Revisión Manual / Espera de Confirmación",
+                    "servo_angle": 0,
+                    "recyclable": False,
+                }
+                detections.append(new_det)
+                attach_entity_ids(detections)
+                display_id = detections[-1]["display_id"]
+                st.session_state.hitl_points[display_id] = []
+                st.session_state.hitl_points_orig[display_id] = []
+                st.rerun()
+
+            if not detections:
+                st.info("No se detectó ningún objeto. Agrega uno manual o baja el umbral de caja.")
+            else:
+                st.markdown("#### Revisión por objeto")
+                st.caption(
+                    "Clic en el frame para poner cada punto del contorno, en orden. "
+                    "Borrar vacía los puntos. Luego elige categoría del arcoíris y tipo de objeto."
+                )
+                reviews = []
+                for det in detections:
+                    display_id = det["display_id"]
+                    predicted = det["category"] if det["category"] in REVIEWABLE_CATEGORIES else "Plástico"
+                    hex_c = det.get("hex_color", "#FF1744")
+                    points = st.session_state.hitl_points.setdefault(display_id, detection_points(det))
+                    with st.container(border=True):
+                        st.markdown(f"**{display_id}** · {det.get('category_id')} · predijo **{det['category']}** ({det['confidence'] * 100:.0f}%)")
+                        preview_col, fields_col = st.columns([1.35, 1], vertical_alignment="top")
+                        with fields_col:
+                            verdict = st.segmented_control(
+                                "¿La categoría es correcta?",
+                                options=["Correcto", "Corregir"],
+                                default="Correcto" if det["category"] in REVIEWABLE_CATEGORIES else "Corregir",
+                                key=f"hitl_verdict_{fingerprint}_{display_id}",
+                                required=True,
+                            )
+                            category = st.selectbox(
+                                "Categoría del arcoíris",
+                                options=REVIEWABLE_CATEGORIES,
+                                index=REVIEWABLE_CATEGORIES.index(predicted),
+                                key=f"hitl_cat_{fingerprint}_{display_id}",
+                            )
+                            type_options = object_type_options(category) + [NEW_OBJECT_TYPE]
+                            guessed = det.get("object_name") or det.get("subtype") or type_options[0]
+                            type_index = type_options.index(guessed) if guessed in type_options else 0
+                            chosen_type = st.selectbox(
+                                "Tipo de objeto",
+                                options=type_options,
+                                index=type_index,
+                                key=f"hitl_type_{fingerprint}_{display_id}_{category}",
+                            )
+                            if chosen_type == NEW_OBJECT_TYPE:
+                                object_name = st.text_input(
+                                    "Nombre del nuevo tipo",
+                                    value="",
+                                    placeholder="Ej. Encendedor, Tetra Pak, Cáscara de naranja",
+                                    key=f"hitl_new_type_{fingerprint}_{display_id}",
+                                )
+                            else:
+                                object_name = chosen_type
+                            train_default = infer_train_class(category, object_name)
+                            paper_opts = ("paper", "cardboard")
+                            if category == "Papel/Cartón":
+                                train_class = st.segmented_control(
+                                    "Clase de entrenamiento",
+                                    options=paper_opts,
+                                    default=train_default if train_default in paper_opts else "paper",
+                                    key=f"hitl_train_{fingerprint}_{display_id}",
+                                    required=True,
+                                )
+                            else:
+                                train_class = train_default
+
+                            if points:
+                                selected_idx = st.selectbox(
+                                    "Punto del contorno",
+                                    options=list(range(len(points))),
+                                    format_func=lambda i, pts=points: f"P{i + 1} ({pts[i][0]}, {pts[i][1]})",
+                                    key=f"hitl_ptsel_{fingerprint}_{display_id}",
+                                )
+                                h_img, w_img = selected_bgr.shape[:2]
+                                new_x = st.slider(
+                                    "X del punto",
+                                    0,
+                                    max(1, w_img - 1),
+                                    int(points[selected_idx][0]),
+                                    key=f"hitl_x_{fingerprint}_{display_id}_{selected_idx}",
+                                )
+                                new_y = st.slider(
+                                    "Y del punto",
+                                    0,
+                                    max(1, h_img - 1),
+                                    int(points[selected_idx][1]),
+                                    key=f"hitl_y_{fingerprint}_{display_id}_{selected_idx}",
+                                )
+                                if [new_x, new_y] != points[selected_idx]:
+                                    points[selected_idx] = [int(new_x), int(new_y)]
+                                    st.session_state.hitl_points[display_id] = points
+                            act1, act2, act3 = st.columns(3)
+                            act1.button(
+                                "Más puntos",
+                                key=f"hitl_dense_{fingerprint}_{display_id}",
+                                on_click=densify_hitl_points,
+                                args=(display_id,),
+                                disabled=len(points) < 2,
+                            )
+                            act2.button(
+                                "Borrar",
+                                key=f"hitl_del_{fingerprint}_{display_id}",
+                                on_click=clear_hitl_points,
+                                args=(display_id,),
+                            )
+                            act3.button(
+                                "Restablecer",
+                                key=f"hitl_reset_{fingerprint}_{display_id}",
+                                on_click=restore_hitl_points,
+                                args=(display_id,),
+                            )
+                        with preview_col:
+                            cat_bgr = CATEGORIES.get(category, CATEGORIES["No Identificado"])["bgr"]
+                            selected_idx = st.session_state.get(f"hitl_ptsel_{fingerprint}_{display_id}", 0)
+                            preview = draw_points_preview(selected_bgr, points, cat_bgr, selected=selected_idx)
+                            canvas_key = f"hitl_canvas_{fingerprint}_{display_id}"
+                            clickable_mask_frame(
+                                preview,
+                                display_id=display_id,
+                                key=canvas_key,
+                                alt=f"Contorno editable de {display_id}. Clic para agregar el siguiente punto.",
+                            )
+                            next_idx = len(points) + 1
+                            st.caption(
+                                f"{len(points)} puntos · clic en el frame agrega P{next_idx}. "
+                                "Borrar vacía el contorno."
+                            )
+
+                    reviews.append(
+                        {
+                            "display_id": display_id,
+                            "verdict": "correct" if verdict == "Correcto" else "corrected",
+                            "category": category,
+                            "object_name": object_name,
+                            "train_class": train_class,
+                            "points": st.session_state.hitl_points.get(display_id, points),
+                            "hex": hex_c,
+                        }
+                    )
+
+                if st.button(
+                    "Guardar etiquetas y máscaras para entrenamiento",
+                    icon=":material/save:",
+                    type="primary",
+                    width="stretch",
+                    key=f"hitl_save_{fingerprint}",
+                ):
+                    stored = save_reviews(
+                        selected_bgr,
+                        detections,
+                        reviews,
+                        source_name=caption_name,
+                    )
+                    if stored:
+                        st.success(
+                            f"Guardadas {len(stored)} muestras con máscara. "
+                            + ", ".join(f"{s['sample_id']}→{s['object_type_id']} ({s['object_name']})" for s in stored)
+                        )
+                    else:
+                        st.warning("No se guardó ninguna muestra. Completa categoría y al menos 3 puntos.")
+
             render_telemetry_panel(telemetry_placeholder, payload, detections)
+        else:
+            telemetry_placeholder.info("Sube o selecciona una imagen para revisar objetos.")
+
+    stats = catalog_stats()
+    st.divider()
+    st.subheader("Catálogo ER y reentrenamiento")
+    s1, s2, s3 = st.columns(3)
+    s1.metric("Tipos de objeto (OBJ)", str(stats["object_types"]))
+    s2.metric("Muestras / máscaras", f"{stats['samples']} / {stats.get('masks', 0)}")
+    s3.metric("Reentrenamiento", "en curso" if retrain_running() else "en espera")
+
+    catalog = load_catalog()
+    if catalog["object_types"]:
+        with st.expander("Ver relaciones categoría → objeto → muestra", expanded=False):
+            type_by_id = {item["object_type_id"]: item for item in catalog["object_types"]}
+            rows = []
+            for sample in catalog["samples"][-40:]:
+                obj = type_by_id.get(sample["object_type_id"], {})
+                rows.append(
+                    {
+                        "sample_id": sample["sample_id"],
+                        "object_type_id": sample["object_type_id"],
+                        "object_name": obj.get("name", sample.get("object_name")),
+                        "category_id": sample["category_id"],
+                        "train_class": sample["train_class"],
+                        "verdict": sample["verdict"],
+                        "source": sample["source_name"],
+                    }
+                )
+            st.dataframe(rows, width="stretch", alt="Muestras HITL con IDs de categoría, objeto y recorte")
+
+    train_col, prep_col = st.columns(2)
+    with prep_col:
+        if st.button("Preparar dataset_yolo", icon=":material/folder_copy:", width="stretch"):
+            result = prepare_dataset()
+            if result.returncode == 0:
+                st.success(result.stdout or "dataset_yolo listo.")
+            else:
+                st.error(result.stderr or result.stdout or "Falló dividir_dataset.py")
+    with train_col:
+        if st.button(
+            "Reentrenar clasificador",
+            icon=":material/model_training:",
+            width="stretch",
+            disabled=retrain_running(),
+        ):
+            prep = prepare_dataset()
+            if prep.returncode != 0:
+                st.error(prep.stderr or prep.stdout or "No se pudo preparar el dataset.")
+            else:
+                try:
+                    log_path = start_retrain()
+                    st.success(f"Fine-tune iniciado. Log: {log_path}")
+                except RuntimeError as exc:
+                    st.warning(str(exc))

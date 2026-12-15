@@ -1,0 +1,6 @@
+path: C:/Users/adria/Documents/Neuro_Trash_YL/dataset_objetos
+train: images/train
+val: images/train
+names:
+  0: bateria_aa
+  1: moneda_100_colones
