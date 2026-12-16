@@ -1,0 +1,361 @@
+mode,true_class,expected_category,image,pred_category,confidence,correct,used_fallback_roi,num_objects,t_det_ms,t_sil_ms,t_cls_ms,t_post_ms,t_total_ms,meets_sla_180ms
+fast_hybrid,cardboard,Papel/Cartón,cardboard150.jpg,Papel/Cartón,0.825,1,1,1,18.158,11.965,4.012,0.083,34.221,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard112.jpg,Papel/Cartón,0.7685,1,1,1,20.452,25.573,4.519,0.086,50.632,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard254.jpg,Papel/Cartón,0.5171,1,0,1,42.553,12.839,4.648,0.103,60.145,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard225.jpg,Papel/Cartón,0.7075,1,1,1,22.536,24.795,4.425,0.081,51.839,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard206.jpg,Papel/Cartón,0.4921,1,1,1,20.113,35.596,4.178,0.072,59.96,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard170.jpg,Orgánico,0.7622,0,0,1,20.97,23.307,4.572,0.098,48.949,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard146.jpg,Papel/Cartón,0.8499,1,0,1,18.596,20.15,4.404,0.08,43.232,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard6.jpg,Sin Detección,0.0,0,0,0,20.532,0.0,0.0,0.063,20.596,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard143.jpg,Metal,0.6384,0,0,1,20.95,33.915,4.753,0.083,59.704,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard358.jpg,Papel/Cartón,0.85,1,1,1,99.007,75.19,4.548,0.09,178.837,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard113.jpg,Papel/Cartón,0.7716,1,1,1,22.16,9.665,5.663,0.075,37.566,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard90.jpg,Papel/Cartón,0.85,1,1,1,15.766,50.149,4.362,0.075,70.354,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard68.jpg,Papel/Cartón,0.822,1,1,1,21.828,8.701,4.06,0.073,34.664,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard203.jpg,Papel/Cartón,0.8459,1,0,1,16.886,41.696,4.056,0.073,62.713,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard211.jpg,Papel/Cartón,0.85,1,1,1,21.344,18.865,4.288,0.078,44.577,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard399.jpg,Plástico,0.8339,0,1,1,15.895,37.522,3.738,0.083,57.24,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard76.jpg,Papel/Cartón,0.85,1,1,1,18.882,17.975,5.304,0.075,42.239,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard20.jpg,Vidrio,0.7986,0,1,1,22.322,27.158,5.007,0.088,54.577,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard292.jpg,Vidrio,0.6222,0,1,1,21.43,38.507,4.816,0.199,64.955,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard267.jpg,Papel/Cartón,0.8121,1,1,1,22.121,10.75,4.342,0.079,37.294,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard274.jpg,Papel/Cartón,0.5315,1,1,1,22.114,42.456,4.267,0.087,68.925,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard234.jpg,Vidrio,0.735,0,1,1,20.942,29.194,5.269,0.093,55.5,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard201.jpg,Papel/Cartón,0.85,1,1,1,24.324,21.897,4.545,0.075,50.844,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard96.jpg,Metal,0.8494,0,1,1,20.29,16.18,4.019,0.078,40.569,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard82.jpg,Papel/Cartón,0.85,1,1,1,23.483,10.446,5.347,0.083,39.361,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard258.jpg,Papel/Cartón,0.4174,1,1,1,21.779,26.293,4.883,0.089,53.046,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard80.jpg,Papel/Cartón,0.8485,1,1,1,21.164,22.444,3.982,0.075,47.667,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard346.jpg,Sin Detección,0.0,0,0,0,22.39,0.0,0.0,0.063,22.454,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard101.jpg,Papel/Cartón,0.8479,1,1,1,21.508,24.596,4.566,0.077,50.749,1
+fast_hybrid,cardboard,Papel/Cartón,cardboard308.jpg,Metal,0.7337,0,1,1,20.493,14.135,4.655,0.077,39.362,1
+fast_hybrid,glass,Vidrio,glass172.jpg,Plástico,0.5498,0,1,1,22.455,29.11,4.953,0.09,56.611,1
+fast_hybrid,glass,Vidrio,glass49.jpg,Plástico,0.643,0,0,1,19.321,12.667,3.776,0.076,35.842,1
+fast_hybrid,glass,Vidrio,glass298.jpg,Vidrio,0.8328,1,0,1,16.787,39.597,3.944,0.075,60.405,1
+fast_hybrid,glass,Vidrio,glass262.jpg,Plástico,0.9234,0,0,1,20.656,29.29,4.184,0.079,54.212,1
+fast_hybrid,glass,Vidrio,glass221.jpg,Plástico,0.9497,0,0,1,17.069,16.782,4.29,0.077,38.221,1
+fast_hybrid,glass,Vidrio,glass170.jpg,Plástico,0.5753,0,0,1,20.526,19.068,3.916,0.072,43.584,1
+fast_hybrid,glass,Vidrio,glass196.jpg,Desecho General,0.8516,0,0,1,16.626,27.836,4.357,0.079,48.899,1
+fast_hybrid,glass,Vidrio,glass65.jpg,Metal,0.75,0,1,1,25.291,24.726,5.284,0.11,55.414,1
+fast_hybrid,glass,Vidrio,glass149.jpg,Vidrio,0.8386,1,1,1,19.611,16.225,4.414,0.074,40.326,1
+fast_hybrid,glass,Vidrio,glass141.jpg,Plástico,0.6707,0,0,1,20.981,39.119,4.253,0.077,64.433,1
+fast_hybrid,glass,Vidrio,glass283.jpg,Vidrio,0.7343,1,0,1,23.31,42.926,4.1,0.075,70.413,1
+fast_hybrid,glass,Vidrio,glass146.jpg,Vidrio,0.99,1,0,1,22.58,20.387,4.685,0.077,47.732,1
+fast_hybrid,glass,Vidrio,glass267.jpg,Metal,0.6303,0,0,1,19.415,15.003,4.133,0.077,38.629,1
+fast_hybrid,glass,Vidrio,glass264.jpg,Vidrio,0.8496,1,1,1,21.994,46.227,5.268,0.101,73.593,1
+fast_hybrid,glass,Vidrio,glass454.jpg,Vidrio,0.4541,1,0,1,26.732,25.843,3.652,0.075,56.304,1
+fast_hybrid,glass,Vidrio,glass214.jpg,Plástico,0.7983,0,0,1,14.853,17.044,3.584,0.094,35.578,1
+fast_hybrid,glass,Vidrio,glass117.jpg,Metal,0.8974,0,0,2,15.834,100.725,9.533,0.111,126.206,1
+fast_hybrid,glass,Vidrio,glass350.jpg,Plástico,0.8492,0,1,1,23.173,31.198,4.583,0.074,59.03,1
+fast_hybrid,glass,Vidrio,glass407.jpg,Plástico,0.6289,0,0,1,20.027,19.902,4.827,0.09,44.848,1
+fast_hybrid,glass,Vidrio,glass158.jpg,Vidrio,0.8378,1,1,1,18.174,30.285,3.962,0.077,52.499,1
+fast_hybrid,glass,Vidrio,glass491.jpg,Vidrio,0.8397,1,1,1,19.764,18.099,4.151,0.076,42.091,1
+fast_hybrid,glass,Vidrio,glass133.jpg,Vidrio,0.85,1,1,1,17.928,48.918,4.617,0.077,71.542,1
+fast_hybrid,glass,Vidrio,glass417.jpg,Metal,0.6281,0,0,1,19.92,34.143,3.966,0.076,58.106,1
+fast_hybrid,glass,Vidrio,glass227.jpg,Vidrio,0.8099,1,0,1,21.364,26.442,4.485,0.078,52.37,1
+fast_hybrid,glass,Vidrio,glass27.jpg,No Identificado,0.3249,0,1,1,21.278,30.255,4.955,0.096,56.587,1
+fast_hybrid,glass,Vidrio,glass438.jpg,Plástico,0.4177,0,0,1,22.492,15.018,4.422,0.08,42.013,1
+fast_hybrid,glass,Vidrio,glass181.jpg,Vidrio,0.7323,1,0,1,19.617,12.174,4.755,0.082,36.63,1
+fast_hybrid,glass,Vidrio,glass122.jpg,Desecho General,0.75,0,0,2,20.935,83.287,9.129,0.087,113.441,1
+fast_hybrid,glass,Vidrio,glass469.jpg,Plástico,0.5226,0,0,1,21.725,30.452,4.48,0.081,56.74,1
+fast_hybrid,glass,Vidrio,glass201.jpg,Vidrio,0.9551,1,0,1,20.638,37.181,4.416,0.076,62.313,1
+fast_hybrid,metal,Metal,metal239.jpg,Metal,0.7043,1,0,1,22.253,34.336,4.114,0.075,60.78,1
+fast_hybrid,metal,Metal,metal136.jpg,Metal,0.5519,1,0,1,20.781,32.65,4.437,0.102,57.972,1
+fast_hybrid,metal,Metal,metal213.jpg,Metal,0.8616,1,0,1,22.855,22.066,4.459,0.082,49.463,1
+fast_hybrid,metal,Metal,metal144.jpg,Metal,0.8405,1,0,1,19.929,40.412,4.349,0.077,64.768,1
+fast_hybrid,metal,Metal,metal308.jpg,No Identificado,0.517,0,0,1,17.315,23.274,4.188,0.074,44.854,1
+fast_hybrid,metal,Metal,metal233.jpg,Desecho General,0.75,0,0,1,21.526,18.438,4.111,0.073,44.15,1
+fast_hybrid,metal,Metal,metal361.jpg,Metal,0.85,1,0,1,20.854,39.609,4.427,0.075,64.967,1
+fast_hybrid,metal,Metal,metal6.jpg,Vidrio,0.4764,0,0,1,19.549,8.554,4.297,0.09,32.492,1
+fast_hybrid,metal,Metal,metal302.jpg,Plástico,0.8021,0,0,1,21.373,22.191,4.399,0.076,48.042,1
+fast_hybrid,metal,Metal,metal179.jpg,Desecho General,0.75,0,0,1,19.635,19.637,3.85,0.082,43.205,1
+fast_hybrid,metal,Metal,metal306.jpg,Metal,0.8908,1,0,1,20.618,37.455,4.958,0.091,63.124,1
+fast_hybrid,metal,Metal,metal301.jpg,Metal,0.8498,1,0,1,22.963,27.562,4.74,0.077,55.344,1
+fast_hybrid,metal,Metal,metal205.jpg,Metal,0.8493,1,1,1,20.203,16.763,4.232,0.076,41.276,1
+fast_hybrid,metal,Metal,metal231.jpg,Metal,0.7689,1,0,1,18.933,34.179,4.305,0.082,57.501,1
+fast_hybrid,metal,Metal,metal133.jpg,Metal,0.8499,1,1,1,22.234,15.555,3.982,0.075,41.848,1
+fast_hybrid,metal,Metal,metal50.jpg,Metal,0.6238,1,0,2,20.136,45.271,10.101,0.121,75.632,1
+fast_hybrid,metal,Metal,metal184.jpg,Metal,0.8488,1,0,1,23.769,22.144,5.094,0.082,51.092,1
+fast_hybrid,metal,Metal,metal388.jpg,Orgánico,0.4609,0,0,1,23.661,35.655,5.339,0.102,64.76,1
+fast_hybrid,metal,Metal,metal220.jpg,Metal,0.8462,1,0,1,23.207,38.836,4.583,0.082,66.709,1
+fast_hybrid,metal,Metal,metal7.jpg,Metal,0.8499,1,1,1,23.081,17.774,4.417,0.081,45.354,1
+fast_hybrid,metal,Metal,metal363.jpg,No Identificado,0.6616,0,0,1,18.752,39.423,4.276,0.083,62.535,1
+fast_hybrid,metal,Metal,metal93.jpg,Orgánico,0.3569,0,0,2,22.444,32.123,8.812,0.083,63.465,1
+fast_hybrid,metal,Metal,metal57.jpg,Metal,0.9544,1,0,1,19.859,30.668,4.761,0.093,55.382,1
+fast_hybrid,metal,Metal,metal209.jpg,Metal,0.8778,1,0,1,21.696,28.917,4.344,0.09,55.05,1
+fast_hybrid,metal,Metal,metal284.jpg,Metal,0.8467,1,1,1,21.12,14.746,4.06,0.076,40.004,1
+fast_hybrid,metal,Metal,metal131.jpg,Plástico,0.8464,0,0,1,21.133,20.584,3.498,0.076,45.292,1
+fast_hybrid,metal,Metal,metal_0002.jpg,Metal,0.8483,1,1,1,18.883,71.7,4.718,0.084,95.388,1
+fast_hybrid,metal,Metal,metal123.jpg,Metal,0.847,1,1,1,20.218,51.957,4.231,0.092,76.5,1
+fast_hybrid,metal,Metal,metal274.jpg,Desecho General,0.75,0,0,1,20.042,39.053,5.023,0.089,64.208,1
+fast_hybrid,metal,Metal,metal32.jpg,Metal,0.7903,1,0,1,19.96,27.901,4.803,0.091,52.756,1
+fast_hybrid,paper,Papel/Cartón,paper340.jpg,Papel/Cartón,0.8407,1,1,1,22.733,25.111,5.484,0.078,53.409,1
+fast_hybrid,paper,Papel/Cartón,paper151.jpg,Papel/Cartón,0.8499,1,1,1,21.664,25.506,4.973,0.079,52.226,1
+fast_hybrid,paper,Papel/Cartón,paper307.jpg,Metal,0.6821,0,0,1,20.633,0.301,3.702,0.076,24.713,1
+fast_hybrid,paper,Papel/Cartón,paper398.jpg,Papel/Cartón,0.7741,1,0,1,16.022,41.995,3.795,0.074,61.888,1
+fast_hybrid,paper,Papel/Cartón,paper_0597.jpg,Papel/Cartón,0.6389,1,1,1,24.082,18.919,5.243,0.09,48.335,1
+fast_hybrid,paper,Papel/Cartón,paper61.jpg,Papel/Cartón,0.8459,1,1,1,20.439,47.375,5.119,0.096,73.032,1
+fast_hybrid,paper,Papel/Cartón,paper476.jpg,Desecho General,0.5438,0,0,2,22.472,52.796,9.016,0.099,84.386,1
+fast_hybrid,paper,Papel/Cartón,paper554.jpg,Papel/Cartón,0.7281,1,0,1,21.338,35.658,4.278,0.084,61.36,1
+fast_hybrid,paper,Papel/Cartón,paper223.jpg,Desecho General,0.7586,0,0,1,21.647,21.227,3.992,0.075,46.942,1
+fast_hybrid,paper,Papel/Cartón,paper215.jpg,Papel/Cartón,0.85,1,1,1,21.838,31.018,5.066,0.103,58.027,1
+fast_hybrid,paper,Papel/Cartón,paper155.jpg,Orgánico,0.6564,0,0,5,19.986,82.054,19.496,0.114,121.656,1
+fast_hybrid,paper,Papel/Cartón,paper212.jpg,Papel/Cartón,0.8496,1,1,1,22.796,34.088,4.394,0.078,61.357,1
+fast_hybrid,paper,Papel/Cartón,paper450.jpg,Papel/Cartón,0.8447,1,0,2,20.936,57.795,9.349,0.088,88.171,1
+fast_hybrid,paper,Papel/Cartón,paper343.jpg,Papel/Cartón,0.4664,1,1,1,23.329,27.965,4.488,0.095,55.88,1
+fast_hybrid,paper,Papel/Cartón,paper_0601.jpg,Plástico,0.6102,0,1,1,21.064,31.805,4.521,0.082,57.475,1
+fast_hybrid,paper,Papel/Cartón,paper595.jpg,Sin Detección,0.0,0,0,0,21.213,0.0,0.0,0.075,21.289,1
+fast_hybrid,paper,Papel/Cartón,paper59.jpg,Papel/Cartón,0.8422,1,1,1,20.187,26.538,4.247,0.099,51.074,1
+fast_hybrid,paper,Papel/Cartón,paper357.jpg,Papel/Cartón,0.8499,1,1,1,22.612,60.549,4.886,0.087,88.136,1
+fast_hybrid,paper,Papel/Cartón,paper78.jpg,Papel/Cartón,0.8905,1,0,1,21.907,37.695,4.974,0.102,64.68,1
+fast_hybrid,paper,Papel/Cartón,paper538.jpg,Desecho General,0.4412,0,1,1,18.381,20.115,3.768,0.078,42.343,1
+fast_hybrid,paper,Papel/Cartón,paper566.jpg,Papel/Cartón,0.8494,1,1,1,23.621,23.702,4.232,0.075,51.632,1
+fast_hybrid,paper,Papel/Cartón,paper3.jpg,Orgánico,0.7607,0,0,1,16.995,25.656,4.877,0.091,47.622,1
+fast_hybrid,paper,Papel/Cartón,paper289.jpg,Orgánico,0.386,0,0,2,21.443,66.685,8.919,0.089,97.139,1
+fast_hybrid,paper,Papel/Cartón,paper205.jpg,Metal,0.8208,0,1,1,18.076,23.402,5.143,0.098,46.72,1
+fast_hybrid,paper,Papel/Cartón,paper594.jpg,Papel/Cartón,0.6615,1,1,1,23.992,12.663,4.277,0.103,41.038,1
+fast_hybrid,paper,Papel/Cartón,paper330.jpg,Papel/Cartón,0.9179,1,0,2,17.465,36.905,8.602,0.098,63.072,1
+fast_hybrid,paper,Papel/Cartón,paper325.jpg,Papel/Cartón,0.847,1,1,1,22.167,24.801,4.566,0.078,51.613,1
+fast_hybrid,paper,Papel/Cartón,paper133.jpg,Desecho General,0.75,0,0,2,20.136,61.885,9.805,0.101,91.929,1
+fast_hybrid,paper,Papel/Cartón,paper457.jpg,Vidrio,0.4122,0,0,1,22.433,11.694,4.062,0.074,38.265,1
+fast_hybrid,paper,Papel/Cartón,paper121.jpg,Orgánico,0.9011,0,0,7,25.248,84.166,26.192,0.135,135.749,1
+fast_hybrid,plastic,Plástico,plastic160.jpg,Papel/Cartón,0.7548,0,1,1,24.975,78.824,4.154,0.074,108.029,1
+fast_hybrid,plastic,Plástico,plastic199.jpg,Papel/Cartón,0.8972,0,0,1,24.432,27.799,4.839,0.077,57.149,1
+fast_hybrid,plastic,Plástico,plastic455.jpg,Papel/Cartón,0.4106,0,1,1,21.505,20.547,4.795,0.079,46.928,1
+fast_hybrid,plastic,Plástico,plastic208.jpg,Plástico,0.7594,1,1,1,24.219,34.024,4.016,0.072,62.334,1
+fast_hybrid,plastic,Plástico,plastic57.jpg,Plástico,0.847,1,1,1,20.627,47.185,4.811,0.093,72.718,1
+fast_hybrid,plastic,Plástico,plastic351.jpg,Plástico,0.8011,1,1,1,24.689,20.313,5.053,0.085,50.142,1
+fast_hybrid,plastic,Plástico,plastic437.jpg,Plástico,0.8889,1,0,1,19.832,32.259,4.119,0.081,56.293,1
+fast_hybrid,plastic,Plástico,plastic13.jpg,Plástico,0.775,1,0,1,21.73,43.314,4.783,0.089,69.918,1
+fast_hybrid,plastic,Plástico,plastic341.jpg,Plástico,0.7381,1,0,1,19.461,43.786,4.243,0.078,67.57,1
+fast_hybrid,plastic,Plástico,plastic340.jpg,Plástico,0.8498,1,0,1,23.51,27.532,4.882,0.076,56.002,1
+fast_hybrid,plastic,Plástico,plastic62.jpg,Plástico,0.9022,1,0,1,20.138,41.425,4.23,0.074,65.869,1
+fast_hybrid,plastic,Plástico,plastic374.jpg,Desecho General,0.75,0,0,1,18.019,9.628,4.383,0.084,32.116,1
+fast_hybrid,plastic,Plástico,plastic394.jpg,Metal,0.8417,0,0,1,19.882,19.193,3.902,0.075,43.054,1
+fast_hybrid,plastic,Plástico,plastic263.jpg,Papel/Cartón,0.5466,0,0,1,19.473,10.142,4.448,0.09,34.155,1
+fast_hybrid,plastic,Plástico,plastic405.jpg,Plástico,0.5153,1,1,1,23.669,48.881,5.151,0.092,77.795,1
+fast_hybrid,plastic,Plástico,plastic100.jpg,Plástico,0.99,1,0,1,21.671,26.53,3.968,0.073,52.243,1
+fast_hybrid,plastic,Plástico,plastic94.jpg,Plástico,0.8493,1,0,1,23.283,19.802,3.89,0.077,47.055,1
+fast_hybrid,plastic,Plástico,plastic396.jpg,Vidrio,0.5032,0,1,1,19.683,16.83,4.71,0.085,41.31,1
+fast_hybrid,plastic,Plástico,plastic271.jpg,Plástico,0.5575,1,1,1,22.851,42.522,4.258,0.083,69.715,1
+fast_hybrid,plastic,Plástico,plastic312.jpg,Plástico,0.566,1,0,1,17.369,55.15,4.224,0.09,76.835,1
+fast_hybrid,plastic,Plástico,plastic448.jpg,No Identificado,0.6834,0,0,1,21.157,17.245,4.338,0.075,42.817,1
+fast_hybrid,plastic,Plástico,plastic291.jpg,Plástico,0.468,1,0,2,16.708,39.763,8.231,0.087,64.791,1
+fast_hybrid,plastic,Plástico,plastic354.jpg,Metal,0.8402,0,0,2,21.473,82.52,7.81,0.084,111.89,1
+fast_hybrid,plastic,Plástico,plastic72.jpg,Plástico,0.85,1,1,1,23.007,22.076,3.461,0.084,48.63,1
+fast_hybrid,plastic,Plástico,plastic367.jpg,Desecho General,0.75,0,0,1,19.544,58.806,4.029,0.075,82.454,1
+fast_hybrid,plastic,Plástico,plastic1.jpg,Plástico,0.7553,1,0,1,22.058,15.006,4.025,0.075,41.165,1
+fast_hybrid,plastic,Plástico,plastic265.jpg,Plástico,0.857,1,0,1,20.155,63.337,4.096,0.084,87.675,1
+fast_hybrid,plastic,Plástico,plastic389.jpg,Desecho General,0.75,0,0,1,21.656,74.223,4.064,0.097,100.042,1
+fast_hybrid,plastic,Plástico,plastic21.jpg,Papel/Cartón,0.6816,0,1,1,20.716,29.398,4.479,0.087,54.682,1
+fast_hybrid,plastic,Plástico,plastic443.jpg,Plástico,0.843,1,0,1,19.327,29.888,4.223,0.081,53.521,1
+fast_hybrid,trash,Desecho General,trash98.jpg,Metal,0.5716,0,1,1,24.474,31.993,4.351,0.081,60.902,1
+fast_hybrid,trash,Desecho General,trash110.jpg,Plástico,0.8375,0,0,1,18.429,20.412,4.291,0.074,43.208,1
+fast_hybrid,trash,Desecho General,trash85.jpg,No Identificado,0.3438,0,0,1,22.692,46.066,4.366,0.082,73.208,1
+fast_hybrid,trash,Desecho General,trash60.jpg,Papel/Cartón,0.7705,0,0,1,16.112,31.453,4.14,0.075,51.781,1
+fast_hybrid,trash,Desecho General,trash142.jpg,Desecho General,0.7232,1,0,1,23.636,46.996,4.486,0.077,75.198,1
+fast_hybrid,trash,Desecho General,trash81.jpg,Desecho General,0.8071,1,1,1,23.023,35.979,4.262,0.074,63.341,1
+fast_hybrid,trash,Desecho General,trash48.jpg,Vidrio,0.9467,0,0,1,22.791,30.473,4.362,0.074,57.702,1
+fast_hybrid,trash,Desecho General,trash59.jpg,Desecho General,0.823,1,1,1,20.663,28.798,4.045,0.074,53.581,1
+fast_hybrid,trash,Desecho General,trash132.jpg,Plástico,0.8478,0,1,1,20.242,14.545,4.711,0.093,39.593,1
+fast_hybrid,trash,Desecho General,trash114.jpg,Metal,0.8128,0,0,1,22.581,23.289,3.895,0.097,49.862,1
+fast_hybrid,trash,Desecho General,trash16.jpg,Desecho General,0.8484,1,1,1,22.443,38.345,4.371,0.075,65.236,1
+fast_hybrid,trash,Desecho General,trash124.jpg,Papel/Cartón,0.7082,0,0,1,22.591,32.755,3.652,0.075,59.075,1
+fast_hybrid,trash,Desecho General,trash49.jpg,Orgánico,0.6973,0,0,1,18.412,18.665,4.906,0.089,42.074,1
+fast_hybrid,trash,Desecho General,trash65.jpg,Orgánico,0.468,0,0,1,20.506,46.81,5.191,0.085,72.594,1
+fast_hybrid,trash,Desecho General,trash102.jpg,Vidrio,0.5654,0,1,1,24.669,56.639,4.212,0.075,85.598,1
+fast_hybrid,trash,Desecho General,trash74.jpg,Orgánico,0.615,0,0,1,16.151,24.431,4.658,0.073,45.315,1
+fast_hybrid,trash,Desecho General,trash51.jpg,Desecho General,0.3987,1,1,1,22.36,15.959,4.342,0.101,42.763,1
+fast_hybrid,trash,Desecho General,trash133.jpg,Desecho General,0.75,1,0,1,22.944,22.245,5.205,0.09,50.487,1
+fast_hybrid,trash,Desecho General,trash45.jpg,Desecho General,0.549,1,1,1,23.748,43.487,4.36,0.075,71.672,1
+fast_hybrid,trash,Desecho General,trash105.jpg,Metal,0.538,0,1,1,20.769,19.449,4.625,0.097,44.944,1
+fast_hybrid,trash,Desecho General,trash24.jpg,Desecho General,0.8489,1,0,1,24.749,89.024,4.362,0.078,118.214,1
+fast_hybrid,trash,Desecho General,trash72.jpg,Plástico,0.6516,0,0,1,20.311,18.032,3.989,0.081,42.415,1
+fast_hybrid,trash,Desecho General,trash97.jpg,Desecho General,0.9117,1,0,1,16.359,56.799,4.333,0.076,77.569,1
+fast_hybrid,trash,Desecho General,trash64.jpg,No Identificado,0.7304,0,0,1,22.071,17.582,4.246,0.076,43.977,1
+fast_hybrid,trash,Desecho General,trash146.jpg,Vidrio,0.7541,0,0,1,19.791,25.217,4.045,0.076,49.131,1
+fast_hybrid,trash,Desecho General,trash138.jpg,Papel/Cartón,0.8225,0,0,1,20.259,26.736,4.125,0.074,51.195,1
+fast_hybrid,trash,Desecho General,trash61.jpg,Papel/Cartón,0.4257,0,1,1,22.518,92.367,4.265,0.082,119.234,1
+fast_hybrid,trash,Desecho General,trash2.jpg,Metal,0.4014,0,0,1,22.482,27.462,4.476,0.075,54.498,1
+fast_hybrid,trash,Desecho General,trash36.jpg,Desecho General,0.5603,1,0,1,18.933,23.189,4.512,0.076,46.712,1
+fast_hybrid,trash,Desecho General,trash106.jpg,Desecho General,0.8499,1,1,1,17.971,26.069,4.07,0.076,48.188,1
+world_hybrid,cardboard,Papel/Cartón,cardboard150.jpg,Papel/Cartón,0.6594,1,0,1,56.375,48.215,4.946,0.089,109.627,1
+world_hybrid,cardboard,Papel/Cartón,cardboard112.jpg,Papel/Cartón,0.7685,1,1,1,63.334,24.059,5.21,0.095,92.7,1
+world_hybrid,cardboard,Papel/Cartón,cardboard254.jpg,Sin Detección,0.0,0,0,0,46.905,0.0,0.0,0.094,47.001,1
+world_hybrid,cardboard,Papel/Cartón,cardboard225.jpg,Papel/Cartón,0.7075,1,1,1,55.691,22.517,4.364,0.077,82.65,1
+world_hybrid,cardboard,Papel/Cartón,cardboard206.jpg,Papel/Cartón,0.5266,1,1,1,58.156,34.611,5.128,0.079,97.977,1
+world_hybrid,cardboard,Papel/Cartón,cardboard170.jpg,Orgánico,0.761,0,0,1,58.292,19.516,4.425,0.078,82.313,1
+world_hybrid,cardboard,Papel/Cartón,cardboard146.jpg,Papel/Cartón,0.7726,1,0,1,52.234,26.871,4.318,0.084,83.509,1
+world_hybrid,cardboard,Papel/Cartón,cardboard6.jpg,Sin Detección,0.0,0,0,0,58.856,0.0,0.0,0.067,58.923,1
+world_hybrid,cardboard,Papel/Cartón,cardboard143.jpg,Metal,0.7176,0,1,1,52.3,34.468,4.124,0.075,90.969,1
+world_hybrid,cardboard,Papel/Cartón,cardboard358.jpg,Papel/Cartón,0.8496,1,1,1,50.248,80.36,3.903,0.081,134.593,1
+world_hybrid,cardboard,Papel/Cartón,cardboard113.jpg,Metal,0.6698,0,1,1,50.806,7.71,5.06,0.073,63.651,1
+world_hybrid,cardboard,Papel/Cartón,cardboard90.jpg,Papel/Cartón,0.85,1,1,1,44.501,46.655,5.092,0.092,96.342,1
+world_hybrid,cardboard,Papel/Cartón,cardboard68.jpg,Papel/Cartón,0.8248,1,1,1,50.176,8.547,4.003,0.078,62.806,1
+world_hybrid,cardboard,Papel/Cartón,cardboard203.jpg,Papel/Cartón,0.99,1,0,2,53.238,54.086,8.249,0.089,115.665,1
+world_hybrid,cardboard,Papel/Cartón,cardboard211.jpg,Papel/Cartón,0.85,1,1,1,52.104,17.713,5.254,0.078,75.152,1
+world_hybrid,cardboard,Papel/Cartón,cardboard399.jpg,Orgánico,0.9356,0,0,2,48.331,78.177,9.352,0.11,135.973,1
+world_hybrid,cardboard,Papel/Cartón,cardboard76.jpg,Papel/Cartón,0.85,1,1,1,55.614,19.68,5.31,0.082,80.689,1
+world_hybrid,cardboard,Papel/Cartón,cardboard20.jpg,Vidrio,0.7986,0,1,1,58.328,23.958,4.61,0.077,86.976,1
+world_hybrid,cardboard,Papel/Cartón,cardboard292.jpg,Vidrio,0.6222,0,1,1,49.408,33.315,3.901,0.075,86.702,1
+world_hybrid,cardboard,Papel/Cartón,cardboard267.jpg,Papel/Cartón,0.8121,1,1,1,59.773,12.002,4.77,0.078,76.625,1
+world_hybrid,cardboard,Papel/Cartón,cardboard274.jpg,Papel/Cartón,0.375,1,1,1,61.66,42.133,4.808,0.079,108.681,1
+world_hybrid,cardboard,Papel/Cartón,cardboard234.jpg,Vidrio,0.735,0,1,1,59.728,25.314,4.788,0.078,89.909,1
+world_hybrid,cardboard,Papel/Cartón,cardboard201.jpg,Papel/Cartón,0.8759,1,0,1,55.79,35.019,5.047,0.084,95.942,1
+world_hybrid,cardboard,Papel/Cartón,cardboard96.jpg,Metal,0.8497,0,1,1,52.214,19.6,4.124,0.076,76.016,1
+world_hybrid,cardboard,Papel/Cartón,cardboard82.jpg,Papel/Cartón,0.85,1,1,1,61.152,10.541,4.883,0.082,76.66,1
+world_hybrid,cardboard,Papel/Cartón,cardboard258.jpg,Papel/Cartón,0.4174,1,1,1,54.475,24.964,4.229,0.077,83.747,1
+world_hybrid,cardboard,Papel/Cartón,cardboard80.jpg,Plástico,0.7691,0,0,1,60.518,35.617,4.184,0.086,100.407,1
+world_hybrid,cardboard,Papel/Cartón,cardboard346.jpg,Sin Detección,0.0,0,0,0,57.4,0.0,0.0,0.087,57.488,1
+world_hybrid,cardboard,Papel/Cartón,cardboard101.jpg,Papel/Cartón,0.8484,1,1,1,60.376,19.414,4.436,0.083,84.312,1
+world_hybrid,cardboard,Papel/Cartón,cardboard308.jpg,Metal,0.7337,0,1,1,59.094,16.857,4.351,0.08,80.385,1
+world_hybrid,glass,Vidrio,glass172.jpg,Orgánico,0.4074,0,0,1,53.956,24.86,4.035,0.076,82.929,1
+world_hybrid,glass,Vidrio,glass49.jpg,Desecho General,0.75,0,0,1,58.363,75.053,4.731,0.079,138.229,1
+world_hybrid,glass,Vidrio,glass298.jpg,Vidrio,0.819,1,1,1,60.328,20.185,4.763,0.094,85.372,1
+world_hybrid,glass,Vidrio,glass262.jpg,Vidrio,0.9447,1,0,2,57.382,58.663,8.605,0.085,124.738,1
+world_hybrid,glass,Vidrio,glass221.jpg,Plástico,0.8881,0,0,1,51.413,20.485,3.923,0.092,75.914,1
+world_hybrid,glass,Vidrio,glass170.jpg,Metal,0.7443,0,1,1,59.816,13.975,4.17,0.078,78.04,1
+world_hybrid,glass,Vidrio,glass196.jpg,Plástico,0.7481,0,0,1,49.717,26.092,4.722,0.09,80.623,1
+world_hybrid,glass,Vidrio,glass65.jpg,Metal,0.7936,0,0,1,52.742,20.531,4.863,0.092,78.231,1
+world_hybrid,glass,Vidrio,glass149.jpg,Vidrio,0.8386,1,1,1,57.592,13.475,5.508,0.092,76.669,1
+world_hybrid,glass,Vidrio,glass141.jpg,Plástico,0.6873,0,0,1,57.816,40.301,5.091,0.09,103.301,1
+world_hybrid,glass,Vidrio,glass283.jpg,Papel/Cartón,0.742,0,0,1,57.559,49.517,4.132,0.077,111.287,1
+world_hybrid,glass,Vidrio,glass146.jpg,Vidrio,0.9822,1,0,1,54.042,19.141,5.062,0.082,78.329,1
+world_hybrid,glass,Vidrio,glass267.jpg,Plástico,0.7603,0,0,1,60.109,13.663,4.353,0.075,78.202,1
+world_hybrid,glass,Vidrio,glass264.jpg,Desecho General,0.75,0,0,1,59.04,47.302,4.371,0.08,110.795,1
+world_hybrid,glass,Vidrio,glass454.jpg,Plástico,0.475,0,0,1,53.719,26.338,3.965,0.082,84.106,1
+world_hybrid,glass,Vidrio,glass214.jpg,Plástico,0.7095,0,0,1,57.203,18.781,4.093,0.081,80.16,1
+world_hybrid,glass,Vidrio,glass117.jpg,Metal,0.8606,0,0,1,58.757,55.713,4.488,0.077,119.037,1
+world_hybrid,glass,Vidrio,glass350.jpg,Orgánico,0.4635,0,0,1,59.288,38.871,4.468,0.077,102.706,1
+world_hybrid,glass,Vidrio,glass407.jpg,Plástico,0.6644,0,1,1,56.892,14.848,4.428,0.077,76.247,1
+world_hybrid,glass,Vidrio,glass158.jpg,Vidrio,0.9537,1,0,1,58.266,38.839,4.446,0.083,101.636,1
+world_hybrid,glass,Vidrio,glass491.jpg,Vidrio,0.8397,1,1,1,60.676,17.885,4.291,0.079,82.933,1
+world_hybrid,glass,Vidrio,glass133.jpg,Orgánico,0.8059,0,0,1,57.946,58.977,4.375,0.075,121.375,1
+world_hybrid,glass,Vidrio,glass417.jpg,Metal,0.676,0,0,1,58.121,36.12,3.823,0.082,98.148,1
+world_hybrid,glass,Vidrio,glass227.jpg,Orgánico,0.4964,0,0,1,58.411,23.402,4.909,0.094,86.818,1
+world_hybrid,glass,Vidrio,glass27.jpg,Vidrio,0.4922,1,0,1,58.892,31.797,4.848,0.092,95.631,1
+world_hybrid,glass,Vidrio,glass438.jpg,Desecho General,0.75,0,0,2,61.639,10.316,9.943,0.09,81.992,1
+world_hybrid,glass,Vidrio,glass181.jpg,Plástico,0.7075,0,1,1,62.221,14.197,5.368,0.09,81.878,1
+world_hybrid,glass,Vidrio,glass122.jpg,Desecho General,0.75,0,0,1,58.793,41.484,4.668,0.1,105.047,1
+world_hybrid,glass,Vidrio,glass469.jpg,Vidrio,0.6036,1,0,1,57.464,22.382,4.69,0.08,84.618,1
+world_hybrid,glass,Vidrio,glass201.jpg,Vidrio,0.7866,1,0,1,57.929,37.483,5.026,0.083,100.523,1
+world_hybrid,metal,Metal,metal239.jpg,Metal,0.8448,1,1,1,61.978,19.426,4.629,0.082,86.118,1
+world_hybrid,metal,Metal,metal136.jpg,Desecho General,0.75,0,0,1,62.436,36.166,4.705,0.082,103.391,1
+world_hybrid,metal,Metal,metal213.jpg,Metal,0.7769,1,0,1,59.083,28.681,4.971,0.097,92.834,1
+world_hybrid,metal,Metal,metal144.jpg,Metal,0.7161,1,1,1,60.797,46.244,5.363,0.081,112.487,1
+world_hybrid,metal,Metal,metal308.jpg,Papel/Cartón,0.5404,0,0,1,52.507,22.133,4.88,0.089,79.61,1
+world_hybrid,metal,Metal,metal233.jpg,Metal,0.7453,1,1,1,51.954,16.274,4.341,0.078,72.648,1
+world_hybrid,metal,Metal,metal361.jpg,No Identificado,0.3429,0,1,1,51.825,61.28,3.746,0.082,116.935,1
+world_hybrid,metal,Metal,metal6.jpg,Vidrio,0.445,0,1,1,45.443,6.397,3.746,0.078,55.666,1
+world_hybrid,metal,Metal,metal302.jpg,Plástico,0.845,0,0,1,47.27,24.122,4.934,0.089,76.417,1
+world_hybrid,metal,Metal,metal179.jpg,Desecho General,0.7982,0,0,1,60.552,26.618,4.625,0.093,91.89,1
+world_hybrid,metal,Metal,metal306.jpg,Metal,0.8496,1,1,1,59.172,32.571,3.565,0.08,95.39,1
+world_hybrid,metal,Metal,metal301.jpg,Metal,0.85,1,1,1,59.418,22.057,3.505,0.077,85.058,1
+world_hybrid,metal,Metal,metal205.jpg,Metal,0.8457,1,0,1,57.975,45.345,3.585,0.083,106.99,1
+world_hybrid,metal,Metal,metal231.jpg,Papel/Cartón,0.5668,0,0,1,55.835,32.902,4.187,0.08,93.005,1
+world_hybrid,metal,Metal,metal133.jpg,Metal,0.8212,1,0,1,60.425,42.8,5.562,0.08,108.87,1
+world_hybrid,metal,Metal,metal50.jpg,Sin Detección,0.0,0,0,0,62.179,0.0,0.0,0.074,62.254,1
+world_hybrid,metal,Metal,metal184.jpg,Metal,0.8486,1,1,1,57.064,18.491,5.194,0.094,80.845,1
+world_hybrid,metal,Metal,metal388.jpg,Metal,0.85,1,1,1,62.792,28.447,4.487,0.072,95.8,1
+world_hybrid,metal,Metal,metal220.jpg,Metal,0.8483,1,1,1,50.691,32.064,4.355,0.073,87.184,1
+world_hybrid,metal,Metal,metal7.jpg,Metal,0.8497,1,0,1,60.33,18.125,4.667,0.08,83.204,1
+world_hybrid,metal,Metal,metal363.jpg,Desecho General,0.75,0,0,1,56.711,42.754,4.665,0.075,104.206,1
+world_hybrid,metal,Metal,metal93.jpg,Desecho General,0.75,0,0,3,58.077,48.091,14.482,0.107,120.763,1
+world_hybrid,metal,Metal,metal57.jpg,Metal,0.85,1,1,1,65.167,32.464,5.032,0.089,102.754,1
+world_hybrid,metal,Metal,metal209.jpg,Metal,0.8478,1,1,1,62.777,17.088,4.134,0.077,84.077,1
+world_hybrid,metal,Metal,metal284.jpg,Metal,0.8468,1,1,1,59.922,18.21,4.074,0.073,82.28,1
+world_hybrid,metal,Metal,metal131.jpg,Metal,0.443,1,1,1,57.765,14.179,5.339,0.09,77.376,1
+world_hybrid,metal,Metal,metal_0002.jpg,Metal,0.8483,1,1,1,60.52,63.966,5.57,0.077,130.135,1
+world_hybrid,metal,Metal,metal123.jpg,Metal,0.847,1,1,1,56.879,54.92,5.599,0.1,117.499,1
+world_hybrid,metal,Metal,metal274.jpg,Desecho General,0.75,0,0,1,58.417,36.583,4.241,0.078,99.322,1
+world_hybrid,metal,Metal,metal32.jpg,Metal,0.8493,1,1,1,58.11,21.939,4.863,0.091,85.005,1
+world_hybrid,paper,Papel/Cartón,paper340.jpg,Papel/Cartón,0.8407,1,1,1,54.022,24.096,4.429,0.086,82.634,1
+world_hybrid,paper,Papel/Cartón,paper151.jpg,Papel/Cartón,0.8477,1,1,1,51.002,27.083,4.023,0.075,82.185,1
+world_hybrid,paper,Papel/Cartón,paper307.jpg,Papel/Cartón,0.85,1,1,1,50.127,27.691,5.143,0.091,83.054,1
+world_hybrid,paper,Papel/Cartón,paper398.jpg,Papel/Cartón,0.8115,1,0,1,63.548,53.555,4.713,0.094,121.912,1
+world_hybrid,paper,Papel/Cartón,paper_0597.jpg,Papel/Cartón,0.6389,1,1,1,51.189,15.799,5.289,0.087,72.367,1
+world_hybrid,paper,Papel/Cartón,paper61.jpg,Papel/Cartón,0.8282,1,0,1,58.296,71.297,4.717,0.081,134.393,1
+world_hybrid,paper,Papel/Cartón,paper476.jpg,Metal,0.492,0,0,2,54.05,68.634,9.116,0.105,131.909,1
+world_hybrid,paper,Papel/Cartón,paper554.jpg,No Identificado,0.336,0,0,1,61.831,27.124,4.775,0.093,93.825,1
+world_hybrid,paper,Papel/Cartón,paper223.jpg,Papel/Cartón,0.4217,1,1,1,62.169,24.745,4.058,0.075,91.049,1
+world_hybrid,paper,Papel/Cartón,paper215.jpg,Papel/Cartón,0.85,1,1,1,57.005,28.431,4.411,0.082,89.931,1
+world_hybrid,paper,Papel/Cartón,paper155.jpg,Plástico,0.7896,0,0,3,59.448,14.727,11.63,0.106,85.915,1
+world_hybrid,paper,Papel/Cartón,paper212.jpg,Papel/Cartón,0.893,1,0,1,50.413,37.828,4.331,0.075,92.649,1
+world_hybrid,paper,Papel/Cartón,paper450.jpg,Papel/Cartón,0.8485,1,1,1,64.418,23.124,6.057,0.108,93.708,1
+world_hybrid,paper,Papel/Cartón,paper343.jpg,Papel/Cartón,0.4664,1,1,1,64.093,31.05,5.751,0.087,100.982,1
+world_hybrid,paper,Papel/Cartón,paper_0601.jpg,Plástico,0.4915,0,1,1,59.549,34.711,5.379,0.102,99.743,1
+world_hybrid,paper,Papel/Cartón,paper595.jpg,Sin Detección,0.0,0,0,0,60.957,0.0,0.0,0.075,61.032,1
+world_hybrid,paper,Papel/Cartón,paper59.jpg,Papel/Cartón,0.8431,1,1,1,59.862,30.132,4.22,0.083,94.299,1
+world_hybrid,paper,Papel/Cartón,paper357.jpg,Vidrio,0.5121,0,0,1,58.404,10.759,4.596,0.091,73.853,1
+world_hybrid,paper,Papel/Cartón,paper78.jpg,Papel/Cartón,0.99,1,0,1,57.025,41.505,4.249,0.107,102.888,1
+world_hybrid,paper,Papel/Cartón,paper538.jpg,Papel/Cartón,0.99,1,0,2,55.608,78.365,8.569,0.09,142.634,1
+world_hybrid,paper,Papel/Cartón,paper566.jpg,Papel/Cartón,0.8496,1,1,1,59.651,26.003,5.286,0.097,91.04,1
+world_hybrid,paper,Papel/Cartón,paper3.jpg,Plástico,0.465,0,1,1,62.442,25.336,5.092,0.081,92.953,1
+world_hybrid,paper,Papel/Cartón,paper289.jpg,Papel/Cartón,0.7467,1,0,2,60.396,84.203,10.216,0.106,154.924,1
+world_hybrid,paper,Papel/Cartón,paper205.jpg,Metal,0.8208,0,1,1,60.804,21.077,4.444,0.077,86.403,1
+world_hybrid,paper,Papel/Cartón,paper594.jpg,Plástico,0.8924,0,0,1,60.207,29.732,4.505,0.081,94.528,1
+world_hybrid,paper,Papel/Cartón,paper330.jpg,Papel/Cartón,0.7785,1,0,1,63.075,23.525,4.871,0.102,91.574,1
+world_hybrid,paper,Papel/Cartón,paper325.jpg,Papel/Cartón,0.847,1,1,1,62.028,25.422,5.125,0.098,92.675,1
+world_hybrid,paper,Papel/Cartón,paper133.jpg,Desecho General,0.75,0,0,1,61.294,37.798,4.29,0.082,103.466,1
+world_hybrid,paper,Papel/Cartón,paper457.jpg,Papel/Cartón,0.8296,1,0,1,61.9,32.631,4.601,0.078,99.213,1
+world_hybrid,paper,Papel/Cartón,paper121.jpg,Orgánico,0.551,0,0,5,60.026,56.725,21.781,0.143,138.683,1
+world_hybrid,plastic,Plástico,plastic160.jpg,Desecho General,0.75,0,0,1,60.33,81.379,5.127,0.095,146.932,1
+world_hybrid,plastic,Plástico,plastic199.jpg,Papel/Cartón,0.9139,0,0,1,60.209,24.049,4.217,0.083,88.56,1
+world_hybrid,plastic,Plástico,plastic455.jpg,Papel/Cartón,0.4069,0,1,1,61.521,22.121,4.502,0.086,88.233,1
+world_hybrid,plastic,Plástico,plastic208.jpg,Metal,0.8445,0,0,1,60.758,26.662,4.719,0.08,92.22,1
+world_hybrid,plastic,Plástico,plastic57.jpg,Plástico,0.9686,1,0,1,60.488,47.94,4.894,0.084,113.409,1
+world_hybrid,plastic,Plástico,plastic351.jpg,Plástico,0.8019,1,1,1,58.281,21.781,4.458,0.08,84.603,1
+world_hybrid,plastic,Plástico,plastic437.jpg,Plástico,0.849,1,0,1,60.507,32.944,4.734,0.082,98.269,1
+world_hybrid,plastic,Plástico,plastic13.jpg,Sin Detección,0.0,0,0,0,59.379,0.0,0.0,0.072,59.452,1
+world_hybrid,plastic,Plástico,plastic341.jpg,Metal,0.4329,0,1,1,57.536,34.462,5.026,0.097,97.122,1
+world_hybrid,plastic,Plástico,plastic340.jpg,Plástico,0.8498,1,1,1,60.212,20.022,4.954,0.095,85.285,1
+world_hybrid,plastic,Plástico,plastic62.jpg,Vidrio,0.605,0,0,1,59.409,36.136,4.314,0.084,99.944,1
+world_hybrid,plastic,Plástico,plastic374.jpg,Papel/Cartón,0.4126,0,1,1,60.618,11.195,4.429,0.078,76.322,1
+world_hybrid,plastic,Plástico,plastic394.jpg,Metal,0.9126,0,0,1,59.411,24.667,4.936,0.091,89.109,1
+world_hybrid,plastic,Plástico,plastic263.jpg,Desecho General,0.75,0,0,1,62.466,109.579,4.067,0.073,176.187,1
+world_hybrid,plastic,Plástico,plastic405.jpg,Plástico,0.5153,1,1,1,59.453,47.391,5.892,0.116,112.856,1
+world_hybrid,plastic,Plástico,plastic100.jpg,Plástico,0.9434,1,0,1,60.068,27.66,5.007,0.102,92.839,1
+world_hybrid,plastic,Plástico,plastic94.jpg,Desecho General,0.75,0,0,1,61.726,20.476,5.157,0.084,87.446,1
+world_hybrid,plastic,Plástico,plastic396.jpg,Vidrio,0.5032,0,1,1,59.525,19.9,4.976,0.078,84.48,1
+world_hybrid,plastic,Plástico,plastic271.jpg,Plástico,0.5606,1,1,1,60.077,46.921,5.415,0.105,112.52,1
+world_hybrid,plastic,Plástico,plastic312.jpg,Plástico,0.6998,1,0,1,57.835,52.936,4.496,0.097,115.365,1
+world_hybrid,plastic,Plástico,plastic448.jpg,Metal,0.7786,0,0,1,60.435,15.931,4.889,0.087,81.345,1
+world_hybrid,plastic,Plástico,plastic291.jpg,Plástico,0.6359,1,0,1,58.465,22.154,4.534,0.081,85.236,1
+world_hybrid,plastic,Plástico,plastic354.jpg,Metal,0.8274,0,0,1,56.866,42.713,4.568,0.08,104.229,1
+world_hybrid,plastic,Plástico,plastic72.jpg,Plástico,0.6737,1,0,1,55.754,58.936,4.023,0.078,118.793,1
+world_hybrid,plastic,Plástico,plastic367.jpg,Desecho General,0.75,0,0,1,52.712,28.862,4.398,0.076,86.05,1
+world_hybrid,plastic,Plástico,plastic1.jpg,Desecho General,0.75,0,0,1,59.746,21.134,4.897,0.088,85.867,1
+world_hybrid,plastic,Plástico,plastic265.jpg,Plástico,0.7821,1,1,1,60.94,75.992,4.031,0.075,141.041,1
+world_hybrid,plastic,Plástico,plastic389.jpg,Desecho General,0.75,0,0,1,57.757,72.287,4.329,0.077,134.453,1
+world_hybrid,plastic,Plástico,plastic21.jpg,Metal,0.8759,0,0,1,57.777,23.975,4.387,0.075,86.217,1
+world_hybrid,plastic,Plástico,plastic443.jpg,Plástico,0.844,1,0,1,56.334,28.657,4.772,0.1,89.865,1
+world_hybrid,trash,Desecho General,trash98.jpg,Metal,0.6573,0,0,1,58.51,34.979,4.796,0.08,98.367,1
+world_hybrid,trash,Desecho General,trash110.jpg,Plástico,0.817,0,0,1,58.804,19.3,5.795,0.098,83.999,1
+world_hybrid,trash,Desecho General,trash85.jpg,Papel/Cartón,0.6845,0,0,1,50.533,37.863,3.959,0.075,92.431,1
+world_hybrid,trash,Desecho General,trash60.jpg,Papel/Cartón,0.9239,0,0,1,58.32,28.751,4.202,0.078,91.353,1
+world_hybrid,trash,Desecho General,trash142.jpg,Vidrio,0.5972,0,0,1,52.819,47.049,4.255,0.082,104.208,1
+world_hybrid,trash,Desecho General,trash81.jpg,Papel/Cartón,0.7269,0,0,1,58.934,35.924,4.901,0.087,99.847,1
+world_hybrid,trash,Desecho General,trash48.jpg,Orgánico,0.5183,0,0,1,60.842,31.837,4.23,0.08,96.99,1
+world_hybrid,trash,Desecho General,trash59.jpg,Papel/Cartón,0.9119,0,0,1,61.169,29.226,4.953,0.097,95.446,1
+world_hybrid,trash,Desecho General,trash132.jpg,Plástico,0.8481,0,1,1,50.554,13.058,4.349,0.077,68.04,1
+world_hybrid,trash,Desecho General,trash114.jpg,Metal,0.665,0,0,1,53.318,21.588,4.29,0.078,79.276,1
+world_hybrid,trash,Desecho General,trash16.jpg,Desecho General,0.8484,1,1,1,53.214,39.956,4.929,0.083,98.183,1
+world_hybrid,trash,Desecho General,trash124.jpg,Papel/Cartón,0.531,0,0,1,57.08,28.115,4.175,0.075,89.447,1
+world_hybrid,trash,Desecho General,trash49.jpg,Orgánico,0.8923,0,0,1,57.381,22.178,4.975,0.087,84.624,1
+world_hybrid,trash,Desecho General,trash65.jpg,Orgánico,0.8832,0,0,1,58.543,46.01,4.36,0.078,108.993,1
+world_hybrid,trash,Desecho General,trash102.jpg,Plástico,0.5672,0,1,1,57.795,61.148,4.199,0.075,123.22,1
+world_hybrid,trash,Desecho General,trash74.jpg,Orgánico,0.5672,0,0,1,51.337,32.728,4.806,0.097,88.97,1
+world_hybrid,trash,Desecho General,trash51.jpg,Desecho General,0.5636,1,1,1,59.405,15.013,4.28,0.074,78.773,1
+world_hybrid,trash,Desecho General,trash133.jpg,Plástico,0.6568,0,1,1,58.959,7.219,4.571,0.095,70.846,1
+world_hybrid,trash,Desecho General,trash45.jpg,Metal,0.3911,0,0,2,57.929,66.324,8.632,0.223,133.112,1
+world_hybrid,trash,Desecho General,trash105.jpg,Metal,0.386,0,1,1,58.462,21.18,4.82,0.079,84.543,1
+world_hybrid,trash,Desecho General,trash24.jpg,Vidrio,0.648,0,1,1,48.559,38.641,4.805,0.094,92.1,1
+world_hybrid,trash,Desecho General,trash72.jpg,Plástico,0.7323,0,0,1,58.44,16.945,3.884,0.076,79.346,1
+world_hybrid,trash,Desecho General,trash97.jpg,Desecho General,0.8438,1,1,1,57.013,31.419,4.714,0.08,93.227,1
+world_hybrid,trash,Desecho General,trash64.jpg,Orgánico,0.4718,0,0,1,55.896,18.399,4.304,0.102,78.703,1
+world_hybrid,trash,Desecho General,trash146.jpg,Metal,0.6492,0,1,1,59.832,25.382,4.254,0.075,89.545,1
+world_hybrid,trash,Desecho General,trash138.jpg,Desecho General,0.75,1,0,1,58.143,27.474,4.314,0.074,90.007,1
+world_hybrid,trash,Desecho General,trash61.jpg,Papel/Cartón,0.4179,0,1,1,56.763,81.82,4.507,0.084,143.176,1
+world_hybrid,trash,Desecho General,trash2.jpg,Papel/Cartón,0.4828,0,0,1,61.248,28.305,5.037,0.094,94.687,1
+world_hybrid,trash,Desecho General,trash36.jpg,Papel/Cartón,0.5309,0,0,1,58.981,27.531,4.145,0.079,90.738,1
+world_hybrid,trash,Desecho General,trash106.jpg,Desecho General,0.8496,1,1,1,60.247,24.257,4.247,0.125,88.878,1

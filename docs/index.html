@@ -3,41 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neuro_Trash_YL | Portal del Proyecto &amp; Simulación del Gemelo Digital</title>
+  <title>Neuro_Trash_YL | Web de Presentación Final, Entregables y Simulación AIoT</title>
   <style>
     :root {
       --bg: #070b13;
       --panel: #101726;
       --panel-2: #151f33;
+      --panel-3: #0b111e;
       --border: rgba(148, 163, 184, 0.18);
       --text: #e2e8f0;
       --muted: #94a3b8;
       --cyan: #00f5ff;
       --green: #39ff14;
+      --yellow: #ffea00;
+      --orange: #ff9100;
+      --red: #ff1744;
+      --violet: #7c4dff;
       --magenta: #ff00e5;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 18% 0%, #12203a 0%, var(--bg) 52%);
+      background: radial-gradient(circle at 15% 0%, #13223e 0%, var(--bg) 52%);
       color: var(--text);
       min-height: 100vh;
+      line-height: 1.5;
     }
 
     a { color: var(--cyan); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* Hero / Navbar */
+    /* Rainbow top accent strip */
+    .rainbow-strip {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #FF1744, #FF9100, #FFEA00, #39FF14, #00F5FF, #7C4DFF, #FF00E5);
+    }
+
+    /* Sticky Navbar */
     .navbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(10, 15, 26, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(9, 14, 24, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 22px;
+      padding: 11px 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -49,13 +63,14 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      cursor: pointer;
     }
 
     .brand-badge {
       width: 42px;
       height: 42px;
       border-radius: 11px;
-      background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(57, 255, 20, 0.18));
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.22), rgba(57, 255, 20, 0.18));
       border: 1px solid rgba(0, 245, 255, 0.5);
       display: grid;
       place-items: center;
@@ -63,27 +78,30 @@
       box-shadow: 0 0 18px rgba(0, 245, 255, 0.22);
     }
 
-    .brand h1 { font-size: 1.08rem; font-weight: 800; color: #f8fafc; }
-    .brand p { font-size: 0.76rem; color: var(--muted); }
+    .brand h1 { font-size: 1.04rem; font-weight: 800; color: #f8fafc; letter-spacing: 0.2px; }
+    .brand p { font-size: 0.74rem; color: var(--muted); }
 
     .nav-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
 
-    .tab-btn {
+    button {
       font-family: inherit;
       cursor: pointer;
+    }
+
+    .tab-btn {
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 9px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
 
     .tab-btn:hover {
@@ -98,73 +116,431 @@
       box-shadow: 0 0 16px rgba(0, 245, 255, 0.28);
     }
 
-    .ext-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .tour-trigger-btn {
+      border: 1px solid rgba(57, 255, 20, 0.5);
+      background: rgba(57, 255, 20, 0.12);
+      color: #bbf7d0;
       padding: 8px 13px;
       border-radius: 9px;
       font-size: 0.8rem;
       font-weight: 700;
-      border: 1px solid rgba(57, 255, 20, 0.45);
-      background: rgba(57, 255, 20, 0.12);
-      color: #bbf7d0;
+      transition: all 0.16s ease;
     }
-    .ext-btn:hover {
+
+    .tour-trigger-btn:hover {
       background: rgba(57, 255, 20, 0.22);
+      box-shadow: 0 0 14px rgba(57, 255, 20, 0.25);
+    }
+
+    /* Main Container */
+    .wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, rgba(16, 26, 46, 0.96), rgba(11, 18, 33, 0.94));
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding: 20px; }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(0, 245, 255, 0.12);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      color: #67e8f9;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero h2 {
+      font-size: 1.85rem;
+      line-height: 1.2;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      margin-bottom: 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00f5ff, #39ff14);
+      color: #041312;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(0, 245, 255, 0.38);
       text-decoration: none;
     }
 
-    /* Main Content */
-    .wrap {
-      max-width: 1580px;
-      margin: 0 auto;
-      padding: 16px 20px 32px;
+    .btn-secondary {
+      background: var(--panel-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .btn-secondary:hover {
+      border-color: rgba(0, 245, 255, 0.55);
+      background: #1d2b46;
+      text-decoration: none;
     }
 
-    .summary-strip {
+    .hero-metrics {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
     }
 
-    @media (max-width: 1020px) {
-      .summary-strip { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .stat-card {
-      background: var(--panel);
+    .metric-tile {
+      background: rgba(8, 13, 24, 0.82);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 14px;
+      padding: 13px 14px;
     }
 
-    .stat-label {
+    .metric-tile .m-label {
       font-size: 0.7rem;
-      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
+      color: var(--muted);
       font-weight: 700;
     }
 
-    .stat-val {
-      font-size: 1.32rem;
+    .metric-tile .m-val {
+      font-size: 1.48rem;
       font-weight: 800;
       margin-top: 3px;
       font-variant-numeric: tabular-nums;
     }
 
-    .stat-sub {
-      font-size: 0.72rem;
+    .metric-tile .m-sub {
+      font-size: 0.73rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    /* Cards & Sections */
+    .section-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
 
-    /* Embedded Simulation */
+    .tour-highlight {
+      border-color: #00f5ff !important;
+      box-shadow: 0 0 0 2px rgba(0, 245, 255, 0.45), 0 0 36px rgba(0, 245, 255, 0.28) !important;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .section-head h3 {
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-head p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Objectives Grid */
+    .obj-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 1080px) { .obj-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .obj-grid { grid-template-columns: 1fr; } }
+
+    .obj-card {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cyan);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .obj-card h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+
+    .obj-card p {
+      font-size: 0.81rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    /* Interactive 4-Step Tutorial */
+    .tutorial-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1020px) { .tutorial-steps { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .tutorial-steps { grid-template-columns: 1fr; } }
+
+    .tut-card {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+
+    .tut-card:hover {
+      border-color: rgba(0, 245, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .tut-card.active {
+      border-color: #00f5ff;
+      background: rgba(0, 245, 255, 0.08);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.15);
+    }
+
+    .tut-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: rgba(0, 245, 255, 0.16);
+      color: #67e8f9;
+      border: 1px solid rgba(0, 245, 255, 0.45);
+    }
+
+    .tut-card h4 { font-size: 0.9rem; font-weight: 800; margin-bottom: 4px; color: #f8fafc; }
+    .tut-card p { font-size: 0.78rem; color: var(--muted); }
+
+    .tut-detail {
+      background: #080d18;
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tut-detail h4 { font-size: 1rem; color: #00f5ff; margin-bottom: 5px; }
+    .tut-detail p { font-size: 0.85rem; color: #cbd5e1; max-width: 880px; }
+
+    /* Deliverables Library */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: rgba(0, 245, 255, 0.55); }
+    .pill-btn.active {
+      background: #00f5ff;
+      color: #041018;
+      border-color: #00f5ff;
+    }
+
+    .search-input {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      min-width: 240px;
+      outline: none;
+    }
+    .search-input:focus { border-color: #00f5ff; }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) { .doc-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .doc-grid { grid-template-columns: 1fr; } }
+
+    .doc-card {
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+
+    .doc-card:hover {
+      border-color: rgba(0, 245, 255, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .doc-card.featured {
+      border-color: rgba(57, 255, 20, 0.48);
+      background: linear-gradient(145deg, rgba(16, 36, 30, 0.42), rgba(11, 17, 30, 0.96));
+    }
+
+    .doc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .doc-tag {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .doc-ext {
+      font-family: ui-monospace, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .doc-title { font-size: 0.94rem; font-weight: 800; color: #f8fafc; margin-bottom: 5px; }
+    .doc-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+    .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.15);
+    }
+
+    .doc-btn {
+      flex: 1;
+      justify-content: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #e2e8f0;
+      text-decoration: none;
+    }
+    .doc-btn:hover { border-color: #00f5ff; background: #1c2c4a; text-decoration: none; }
+    .doc-btn.view {
+      background: rgba(0, 245, 255, 0.12);
+      border-color: rgba(0, 245, 255, 0.45);
+      color: #67e8f9;
+    }
+
+    /* Simulation Iframe */
     .sim-frame-wrap {
       background: var(--panel);
       border: 1px solid rgba(0, 245, 255, 0.28);
@@ -180,7 +556,7 @@
       align-items: center;
       gap: 10px;
       padding: 10px 16px;
-      background: rgba(7, 11, 19, 0.9);
+      background: rgba(7, 11, 19, 0.92);
       border-bottom: 1px solid var(--border);
       font-size: 0.82rem;
     }
@@ -193,69 +569,39 @@
       background: #070b13;
     }
 
-    /* Section Cards */
+    /* Tables & Gallery */
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1.05fr 0.95fr;
       gap: 16px;
       margin-bottom: 16px;
     }
-
-    @media (max-width: 980px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-    }
-
-    .card h2 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card p {
-      font-size: 0.88rem;
-      line-height: 1.6;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-    }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       margin-top: 8px;
     }
-
     th, td {
       text-align: left;
       padding: 8px 10px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.14);
     }
-
     th {
       color: var(--muted);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       text-transform: uppercase;
       letter-spacing: 0.45px;
       background: rgba(15, 23, 42, 0.65);
     }
-
     .swatch {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 5px;
       font-weight: 800;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
     }
 
     .gallery {
@@ -264,37 +610,20 @@
       gap: 14px;
       margin-top: 12px;
     }
-
-    @media (max-width: 900px) {
-      .gallery { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 880px) { .gallery { grid-template-columns: 1fr; } }
 
     .fig-card {
       background: #0a101d;
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      cursor: zoom-in;
+      transition: border-color 0.18s ease, transform 0.18s ease;
     }
-
-    .fig-card.wide {
-      grid-column: 1 / -1;
-    }
-
-    .fig-card img {
-      width: 100%;
-      height: auto;
-      display: block;
-      background: #050810;
-    }
-
-    .fig-cap {
-      padding: 10px 14px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      border-top: 1px solid var(--border);
-    }
+    .fig-card:hover { border-color: #00f5ff; transform: translateY(-2px); }
+    .fig-card.wide { grid-column: 1 / -1; }
+    .fig-card img { width: 100%; height: auto; display: block; background: #050810; }
+    .fig-cap { padding: 10px 14px; font-size: 0.8rem; color: #cbd5e1; border-top: 1px solid var(--border); }
 
     pre {
       background: #060a12;
@@ -309,13 +638,7 @@
       margin: 10px 0 14px;
     }
 
-    .team-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
+    .team-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .team-pill {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -323,6 +646,215 @@
       padding: 5px 12px;
       font-size: 0.78rem;
       font-weight: 600;
+    }
+
+    /* ============================================================
+       WELCOME PRESENTATION MODAL (Al inicio de la página)
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 8, 16, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+
+    .welcome-box {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(155deg, #111b30 0%, #0a101e 100%);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 245, 255, 0.14);
+    }
+
+    .welcome-body {
+      padding: 26px 28px 24px;
+      position: relative;
+    }
+
+    .modal-close-x {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close-x:hover { border-color: #00f5ff; color: #fff; }
+
+    .welcome-body h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin: 8px 0 10px;
+      line-height: 1.25;
+    }
+
+    .welcome-body p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .welcome-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin: 14px 0 18px;
+    }
+    @media (max-width: 560px) { .welcome-highlights { grid-template-columns: 1fr; } }
+
+    .wh-item {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.79rem;
+      color: #cbd5e1;
+    }
+    .wh-item strong { display: block; color: #f8fafc; font-size: 0.83rem; margin-bottom: 2px; }
+
+    .welcome-question {
+      background: rgba(0, 245, 255, 0.08);
+      border: 1px solid rgba(0, 245, 255, 0.3);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .welcome-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* ============================================================
+       INTERACTIVE GUIDED TOUR FLOATING PANEL
+       ============================================================ */
+    .tour-panel {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      width: min(680px, calc(100vw - 24px));
+      background: rgba(12, 19, 34, 0.97);
+      border: 1px solid #00f5ff;
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.72), 0 0 28px rgba(0, 245, 255, 0.25);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(10px);
+    }
+    .tour-panel.open { display: flex; animation: fadeIn 0.2s ease; }
+
+    .tour-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tour-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #041018;
+      background: linear-gradient(135deg, #00f5ff, #39ff14);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .tour-title { font-size: 1rem; font-weight: 800; color: #f8fafc; }
+    .tour-desc { font-size: 0.84rem; color: #cbd5e1; line-height: 1.55; }
+
+    .tour-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tour-dots { display: flex; gap: 6px; align-items: center; }
+    .tour-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.35);
+      cursor: pointer;
+    }
+    .tour-dot.active { background: #00f5ff; box-shadow: 0 0 8px #00f5ff; width: 22px; border-radius: 999px; }
+
+    /* ============================================================
+       PDF / DOCUMENT PREVIEW MODAL & IMAGE LIGHTBOX
+       ============================================================ */
+    .doc-modal-box {
+      width: min(1160px, 96vw);
+      height: 88vh;
+      background: #0c1220;
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
+    }
+
+    .doc-modal-head {
+      padding: 12px 18px;
+      background: #070b13;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .doc-modal-iframe {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #1e293b;
+    }
+
+    .img-lightbox-box {
+      max-width: 94vw;
+      max-height: 92vh;
+      background: #070b13;
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .img-lightbox-box img {
+      max-width: 92vw;
+      max-height: 80vh;
+      object-fit: contain;
+      display: block;
     }
 
     footer {
@@ -336,262 +868,927 @@
   </style>
 </head>
 <body>
+  <div class="rainbow-strip"></div>
+
+  <!-- ================================================================
+       MODAL DE PRESENTACIÓN AL INICIO (Tour Guiado o Explorar)
+       ================================================================ -->
+  <div class="modal-backdrop open" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-box">
+      <div class="rainbow-strip"></div>
+      <div class="welcome-body">
+        <button class="modal-close-x" id="btnWelcomeX" aria-label="Cerrar presentación">✕</button>
+        <div class="eyebrow">♻️ ULACIT · Curso 16-0700 / 87-0051 · Grupo 3</div>
+        <h2 id="welcomeTitle">Bienvenido a Neuro Trash (Neuro_Trash_YL)</h2>
+        <p>
+          Estación ciberfísica <strong>AIoT en el borde (Raspberry Pi 4/5)</strong> que combina visión computacional híbrida
+          <strong>YOLOv8 + Siluetas AR Neón</strong>, actuación mecánica con <strong>ServoMotor PWM</strong>,
+          <strong>Gemelo Digital</strong> y aprendizaje continuo <strong>Human-in-the-Loop (HITL)</strong> para segregar residuos en tiempo real.
+        </p>
+
+        <div class="welcome-highlights">
+          <div class="wh-item">
+            <strong>📄 Artículo Científico IEEE + 7 Metacognitivos</strong>
+            Accede, previsualiza en línea y descarga todos los entregables oficiales y el póster del proyecto.
+          </div>
+          <div class="wh-item">
+            <strong>🎯 Objetivos &amp; Guía Tutorial</strong>
+            Aprende paso a paso qué problema resuelve y cómo operan sus 4 capas AIoT.
+          </div>
+          <div class="wh-item">
+            <strong>🏭 Simulación Interactiva en Vivo</strong>
+            Banda transportadora, pulsos PWM de Raspberry Pi, ServoMotor y cola creciente HITL.
+          </div>
+          <div class="wh-item">
+            <strong>📊 Resultados Reales Verificados</strong>
+            92.74% Top-1 · 100% Top-5 · 58.4 ms E2E · 100% cumplimiento SLA &lt; 180 ms.
+          </div>
+        </div>
+
+        <div class="welcome-question">
+          ¿Deseas realizar el <strong>Tour Guiado interactivo (5 pasos)</strong> para conocer el proyecto y sus entregables, o prefieres cerrarlo y empezar a explorar la herramienta libremente?
+        </div>
+
+        <div class="welcome-actions">
+          <button class="btn-secondary" id="btnCloseWelcome">✕ Cerrar y Explorar la Herramienta</button>
+          <button class="btn-primary" id="btnStartTour">🧭 Sí, Iniciar Tour Guiado</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       BARRA DE NAVEGACIÓN PRINCIPAL
+       ================================================================ -->
   <header class="navbar">
-    <div class="brand">
+    <div class="brand" id="brandHome">
       <div class="brand-badge">♻️</div>
       <div>
-        <h1>Neuro_Trash_YL · ULACIT (16-0700 / 87-0051)</h1>
-        <p>Detección Óptica YOLOv8 · Telemetría IoT Raspberry Pi 4/5 · Gemelo Digital &amp; Human-in-the-Loop</p>
+        <h1>Neuro_Trash_YL · Portal de Presentación Final</h1>
+        <p>Artículo IEEE · Productos Metacognitivos · Tutorial · Simulación del Gemelo Digital</p>
       </div>
     </div>
 
     <nav class="nav-tabs">
-      <button class="tab-btn active" data-tab="sim">🏭 Simulación Interactiva</button>
-      <button class="tab-btn" data-tab="arch">📊 Arquitectura &amp; Resultados IEEE</button>
-      <button class="tab-btn" data-tab="run">💻 Despliegue Local &amp; Código</button>
-      <a class="ext-btn" href="./simulacion_gemelo_digital.html" target="_blank" rel="noopener">⛶ Pantalla Completa</a>
+      <button class="tab-btn active" data-tab="presentacion">🎓 Presentación &amp; Tutorial</button>
+      <button class="tab-btn" data-tab="entregables">📚 Archivos y Entregables (13)</button>
+      <button class="tab-btn" data-tab="simulacion">🏭 Simulación Interactiva</button>
+      <button class="tab-btn" data-tab="resultados">📊 Resultados &amp; Arquitectura</button>
+      <button class="tour-trigger-btn" id="btnReplayTour">🧭 Tour Guiado</button>
     </nav>
   </header>
 
   <main class="wrap">
-    <!-- Highlight KPIs -->
-    <section class="summary-strip">
-      <div class="stat-card">
-        <div class="stat-label">Exactitud Clasificador</div>
-        <div class="stat-val" style="color:#39FF14;">92.74%</div>
-        <div class="stat-sub">Top-1 · 100% Top-5 (537 val)</div>
+    <!-- ================================================================
+         PESTAÑA 1: PRESENTACIÓN, OBJETIVOS Y GUÍA TUTORIAL
+         ================================================================ -->
+    <section class="tab-panel active" id="tab-presentacion">
+      <!-- Hero -->
+      <div class="hero">
+        <div>
+          <div class="eyebrow">🚀 Proyecto Final Completo · Ingeniería en Inteligencia Artificial · ULACIT 2026</div>
+          <h2>Segregación Autónoma de Residuos en Tiempo Real con Edge AIoT, Gemelo Digital y Human-in-the-Loop</h2>
+          <p>
+            <strong>Neuro Trash</strong> resuelve las limitaciones de la clasificación manual y el alto costo de los sistemas ópticos industriales (NIR),
+            desplegando visión computacional de dos etapas (<code>YOLOv8n / YOLOv8s-World + YOLOv8n-cls</code>) directamente en una
+            <strong>Raspberry Pi 4/5</strong> con actuación cinemática por ServoMotor (<code>GPIO 18</code>), telemetría MQTT y mejora continua supervisada por humanos.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" id="heroGoSim">🏭 Abrir Simulación en Vivo</button>
+            <button class="btn-secondary" id="heroGoDocs">📚 Ver Artículo IEEE y Entregables</button>
+            <button class="btn-secondary" id="heroOpenPaper">📄 Leer Artículo IEEE (PDF)</button>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-tile">
+            <div class="m-label">Exactitud Clasificador</div>
+            <div class="m-val" style="color:#39FF14;">92.74%</div>
+            <div class="m-sub">Top-1 · 100% Top-5 (537 val)</div>
+          </div>
+          <div class="metric-tile">
+            <div class="m-label">Latencia End-to-End</div>
+            <div class="m-val" style="color:#00F5FF;">58.4 ms</div>
+            <div class="m-sub">fast_hybrid · 94.5 ms world</div>
+          </div>
+          <div class="metric-tile">
+            <div class="m-label">Cumplimiento SLA</div>
+            <div class="m-val" style="color:#FFEA00;">100%</div>
+            <div class="m-sub">Todos los eventos &lt; 180 ms</div>
+          </div>
+          <div class="metric-tile">
+            <div class="m-label">Documentación</div>
+            <div class="m-val" style="color:#FF00E5;">13 Archivos</div>
+            <div class="m-sub">IEEE + 7 Metacognitivos + Póster</div>
+          </div>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Latencia E2E Edge</div>
-        <div class="stat-val" style="color:#00F5FF;">58.4 ms</div>
-        <div class="stat-sub">fast_hybrid · 94.5 ms world_hybrid</div>
+
+      <!-- Objetivos que resuelve el proyecto -->
+      <div class="section-card" id="sec-objetivos">
+        <div class="section-head">
+          <div>
+            <h3>🎯 Objetivos y Problemática que Resuelve el Proyecto</h3>
+            <p>Alineación entre el reto ambiental/operativo y las soluciones de ingeniería AIoT implementadas en Neuro Trash.</p>
+          </div>
+          <span style="font-size:0.78rem; color:#67e8f9; font-weight:700;">Campus ULACIT · Municipalidades · Industria Ligera</span>
+        </div>
+
+        <div class="obj-grid">
+          <div class="obj-card" style="border-top-color:#FF1744;">
+            <h4>1. Automatizar la Segregación a Bajo Costo</h4>
+            <p>
+              Sustituye la clasificación manual (lenta y con riesgo sanitario) y evita el alto costo de espectrómetros NIR industriales usando una <strong>Raspberry Pi 4/5 + cámara estándar</strong>.
+            </p>
+          </div>
+          <div class="obj-card" style="border-top-color:#00F5FF;">
+            <h4>2. Inferencia en el Borde (&lt; 180 ms)</h4>
+            <p>
+              Procesa localmente la detección, silueta AR y clasificación sin depender de internet para accionar la compuerta mecánica dentro del acuerdo de tiempo real (<strong>58.4 ms</strong> promedio).
+            </p>
+          </div>
+          <div class="obj-card" style="border-top-color:#FF00E5;">
+            <h4>3. Evitar Contaminación Cruzada (HITL)</h4>
+            <p>
+              Cuando un residuo presenta baja certeza (&lt; umbral), el ServoMotor permanece en <strong>0° (Standby)</strong> y lo desvía a <strong>Human-in-the-Loop</strong> para corrección y reentrenamiento continuo.
+            </p>
+          </div>
+          <div class="obj-card" style="border-top-color:#39FF14;">
+            <h4>4. Telemetría IoT y Logística Sostenible</h4>
+            <p>
+              Mide el llenado de cada contenedor mediante ultrasonido <strong>HC-SR04 (GPIO 23/24)</strong> y publica JSON vía <strong>MQTT</strong> para alertar al equipo recolector al superar el 80%.
+            </p>
+          </div>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Cumplimiento SLA</div>
-        <div class="stat-val" style="color:#FFEA00;">100%</div>
-        <div class="stat-sub">Meta en tiempo real &lt; 180 ms</div>
+
+      <!-- Guía Tutorial Interactiva -->
+      <div class="section-card" id="sec-tutorial">
+        <div class="section-head">
+          <div>
+            <h3>🧭 Guía Tutorial: ¿Cómo Funciona Neuro Trash Paso a Paso?</h3>
+            <p>Haz clic en cada etapa del flujo para explorar el funcionamiento técnico de punta a punta.</p>
+          </div>
+          <button class="btn-secondary" id="tutTrySim" style="padding:7px 12px; font-size:0.78rem;">▶ Probarlo en la Simulación</button>
+        </div>
+
+        <div class="tutorial-steps" id="tutorialSteps">
+          <div class="tut-card active" data-step="0">
+            <div class="tut-num">01</div>
+            <h4>Captura Óptica &amp; Sensores</h4>
+            <p>Cámara USB/CSI, teléfono vía VDO.Ninja/OBS o laboratorio web.</p>
+          </div>
+          <div class="tut-card" data-step="1">
+            <div class="tut-num">02</div>
+            <h4>Motor Híbrido YOLOv8 + AR</h4>
+            <p>Localización multi-objeto, silueta GrabCut+Canny y clasificación <code>best.pt</code>.</p>
+          </div>
+          <div class="tut-card" data-step="2">
+            <div class="tut-num">03</div>
+            <h4>Raspberry Pi GPIO + Servo</h4>
+            <p>Gemelo Digital envía señal PWM en <code>GPIO 18</code> (30°–175°) y JSON MQTT.</p>
+          </div>
+          <div class="tut-card" data-step="3">
+            <div class="tut-num">04</div>
+            <h4>Human-in-the-Loop (HITL)</h4>
+            <p>Objetos ambiguos caen a revisión (0°), el humano etiqueta y reentrena el modelo.</p>
+          </div>
+        </div>
+
+        <div class="tut-detail" id="tutorialDetail">
+          <div>
+            <h4 id="tutDetailTitle">Paso 1 · Captura Óptica Multifocal y Detección de Presencia</h4>
+            <p id="tutDetailText">
+              El residuo ingresa a la zona de escaneo (banda transportadora o estación de depósito). El sistema captura fotogramas RGB (640×480) desde cámara USB/CSI en Raspberry Pi, cámara móvil por VDO.Ninja/IP Webcam o imagen cargada en la web, aislando el objeto del fondo complejo y filtrando personas o mobiliario.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" id="tutPrev" style="padding:7px 12px; font-size:0.78rem;">← Anterior</button>
+            <button class="btn-primary" id="tutNext" style="padding:7px 12px; font-size:0.78rem;">Siguiente →</button>
+          </div>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Actuador RPi 4/5</div>
-        <div class="stat-val" style="color:#FF9100;">GPIO 18</div>
-        <div class="stat-sub">Servo PWM0 (0°–175°) + HC-SR04</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Aprendizaje Activo</div>
-        <div class="stat-val" style="color:#FF00E5;">HITL</div>
-        <div class="stat-sub">Revisión humana + fine-tune web</div>
+
+      <!-- Acceso Rápido a Entregables Destacados -->
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <h3>📑 Acceso Rápido a Documentos Clave del Proyecto</h3>
+            <p>Vista rápida del Artículo Científico IEEE, Póster Oficial y Productos Metacognitivos principales.</p>
+          </div>
+          <button class="btn-secondary" id="quickAllDocs" style="padding:7px 12px; font-size:0.78rem;">Ver los 13 archivos →</button>
+        </div>
+        <div class="doc-grid" id="quickDocGrid"></div>
       </div>
     </section>
 
-    <!-- TAB 1: LIVE INTERACTIVE SIMULATION -->
-    <section class="tab-panel active" id="tab-sim">
-      <div class="sim-frame-wrap">
+    <!-- ================================================================
+         PESTAÑA 2: BIBLIOTECA COMPLETA DE ARCHIVOS Y ENTREGABLES
+         ================================================================ -->
+    <section class="tab-panel" id="tab-entregables">
+      <div class="section-card" id="sec-entregables">
+        <div class="section-head">
+          <div>
+            <h3>📚 Repositorio Oficial de Documentos y Entregables (Grupo 3)</h3>
+            <p>Visualiza en línea (PDF embebido) o descarga el Artículo Científico IEEE, todos los Productos Metacognitivos, el Póster Oficial, el Guión de Exposición y los datos del benchmark.</p>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-pills" id="docFilters">
+            <button class="pill-btn active" data-filter="all">Todos (13)</button>
+            <button class="pill-btn" data-filter="ieee">Artículo Científico IEEE</button>
+            <button class="pill-btn" data-filter="meta">Productos Metacognitivos (7)</button>
+            <button class="pill-btn" data-filter="expo">Póster y Exposición</button>
+            <button class="pill-btn" data-filter="datos">Datos y Benchmarks</button>
+          </div>
+          <input type="text" class="search-input" id="docSearch" placeholder="🔍 Filtrar por nombre o tema (ej. Gemelo, Seguridad, IEEE)..." />
+        </div>
+
+        <div class="doc-grid" id="allDocGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PESTAÑA 3: SIMULACIÓN INTERACTIVA EN VIVO
+         ================================================================ -->
+    <section class="tab-panel" id="tab-simulacion">
+      <div class="sim-frame-wrap" id="sec-simulacion">
         <div class="sim-bar">
           <div>
-            <strong>Simulación en Vivo del Gemelo Digital:</strong>
-            Observa la detección óptica, el desplazamiento en la banda transportadora, el pulso PWM de la Raspberry Pi al ServoMotor, la clasificación en carpetas y la cola creciente de Human-in-the-Loop con reentrenamiento.
+            <strong>🏭 Simulación Interactiva del Gemelo Digital:</strong>
+            Observa cómo cada residuo es detectado, viaja por la banda transportadora, recibe el ángulo PWM desde la Raspberry Pi (<code>GPIO 18</code>) hacia el ServoMotor y cómo los objetos inciertos se acumulan en <strong>Human-in-the-Loop</strong> para clasificación humana y reentrenamiento.
           </div>
-          <a href="./simulacion_gemelo_digital.html" target="_blank" rel="noopener">Abrir simulación sola ↗</a>
+          <a href="./simulacion_gemelo_digital.html" target="_blank" rel="noopener" style="font-weight:700;">⛶ Abrir en pantalla completa ↗</a>
         </div>
         <iframe
           class="sim-iframe"
           src="./simulacion_gemelo_digital.html"
           title="Simulación Interactiva Neuro_Trash_YL"
-          loading="eager"
+          loading="lazy"
         ></iframe>
       </div>
     </section>
 
-    <!-- TAB 2: ARCHITECTURE, HARDWARE & IEEE BENCHMARKS -->
-    <section class="tab-panel" id="tab-arch">
+    <!-- ================================================================
+         PESTAÑA 4: RESULTADOS COMPLETOS, ARQUITECTURA Y FIGURAS IEEE
+         ================================================================ -->
+    <section class="tab-panel" id="tab-resultados">
+      <div class="section-card" id="sec-resultados">
+        <div class="section-head">
+          <div>
+            <h3>📊 Resultado del Trabajo Completo: Evolución y Métricas Verificadas</h3>
+            <p>Validación empírica sobre 537 imágenes (Test Set A), 180 muestras estratificadas E2E (Test Set B) y escenas reales no controladas.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h4 style="font-size:0.95rem; margin-bottom:8px; color:#67e8f9;">🔄 Evolución: Fase 1 (Entregables 1–5) → Fase 2 (Neuro_Trash_YL)</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>Dimensión</th>
+                  <th>Fase 1 (Piloto)</th>
+                  <th>Fase 2 (Final Implementada)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Nodo Edge</strong></td>
+                  <td>ESP32-CAM + PC auxiliar</td>
+                  <td>Raspberry Pi 4/5 (ARM64 + GPIO nativo)</td>
+                </tr>
+                <tr>
+                  <td><strong>Modelo IA</strong></td>
+                  <td>MobileNetV3 + PCA + k-NN (600 img)</td>
+                  <td>YOLOv8n / YOLOv8s-World + YOLOv8n-cls (2,527 img)</td>
+                </tr>
+                <tr>
+                  <td><strong>Segmentación</strong></td>
+                  <td>Fondo liso controlado</td>
+                  <td>Silueta GrabCut + Canny + Máscara Neón AR</td>
+                </tr>
+                <tr>
+                  <td><strong>Taxonomía</strong></td>
+                  <td>5 clases de texto plano</td>
+                  <td>7 Categorías Arcoíris + Compuerta Incertidumbre (0°)</td>
+                </tr>
+                <tr>
+                  <td><strong>Aprendizaje</strong></td>
+                  <td>Estático fuera de línea</td>
+                  <td>Bucle web HITL (Streamlit) + Fine-tune <code>best.pt</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h4 style="font-size:0.95rem; margin-bottom:8px; color:#86efac;">🧪 Desempeño por Material (Test Set A · 92.74% Top-1)</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Soporte</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>Latencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Cartón (<code>cardboard</code>)</td><td>81</td><td>98.7%</td><td>91.4%</td><td><strong>94.9%</strong></td><td>4.77 ms</td></tr>
+                <tr><td>Papel (<code>paper</code>)</td><td>136</td><td>92.3%</td><td>97.1%</td><td><strong>94.6%</strong></td><td>4.81 ms</td></tr>
+                <tr><td>Metal (<code>metal</code>)</td><td>93</td><td>91.8%</td><td>95.7%</td><td><strong>93.7%</strong></td><td>4.84 ms</td></tr>
+                <tr><td>Vidrio (<code>glass</code>)</td><td>101</td><td>96.8%</td><td>89.1%</td><td><strong>92.8%</strong></td><td>4.75 ms</td></tr>
+                <tr><td>Plástico (<code>plastic</code>)</td><td>96</td><td>90.8%</td><td>92.7%</td><td><strong>91.8%</strong></td><td>5.14 ms</td></tr>
+                <tr><td>Desecho Gral. (<code>trash</code>)</td><td>30</td><td>77.4%</td><td>80.0%</td><td><strong>78.7%</strong></td><td>4.85 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div class="grid-2">
-        <div class="card">
-          <h2>🌈 Taxonomía Arcoíris y Ángulos del ServoMotor (`GPIO 18`)</h2>
-          <p>
-            Cada residuo detectado recibe un contorno AR neón según su material y ordena a la <strong>Raspberry Pi 4/5</strong>
-            enviar el ciclo de trabajo PWM exacto por <code>GPIO 18</code> hacia el servomotor desviador. Si la certeza cae debajo
-            del umbral, el actuador queda en <code>0° (Standby)</code> para envío a <strong>Human-in-the-Loop</strong>.
-          </p>
+        <div class="section-card" style="margin-bottom:0;">
+          <h3 style="font-size:1.04rem; margin-bottom:8px;">🌈 Taxonomía Arcoíris y Cinemática PWM (<code>GPIO 18</code>)</h3>
           <table>
             <thead>
-              <tr>
-                <th>ID</th>
-                <th>Categoría</th>
-                <th>Ángulo Servo</th>
-                <th>Carpeta / Contenedor</th>
-              </tr>
+              <tr><th>ID</th><th>Categoría</th><th>Ángulo</th><th>Duty PWM</th><th>Carpeta / Destino</th></tr>
             </thead>
             <tbody>
-              <tr>
-                <td><span class="swatch" style="background:#FF1744;color:#fff;">CAT-PL</span></td>
-                <td>Plástico</td>
-                <td><strong>30°</strong></td>
-                <td><code>dataset/capturas/plastic/</code> · PET/HDPE</td>
-              </tr>
-              <tr>
-                <td><span class="swatch" style="background:#FF9100;color:#111;">CAT-MT</span></td>
-                <td>Metal</td>
-                <td><strong>60°</strong></td>
-                <td><code>dataset/capturas/metal/</code> · Latas / Aluminio</td>
-              </tr>
-              <tr>
-                <td><span class="swatch" style="background:#FFEA00;color:#111;">CAT-PC</span></td>
-                <td>Papel/Cartón</td>
-                <td><strong>90°</strong></td>
-                <td><code>dataset/capturas/paper/</code> · Cartón / Papel</td>
-              </tr>
-              <tr>
-                <td><span class="swatch" style="background:#39FF14;color:#111;">CAT-OR</span></td>
-                <td>Orgánico</td>
-                <td><strong>120°</strong></td>
-                <td><code>dataset/capturas/organic/</code> · Compostaje</td>
-              </tr>
-              <tr>
-                <td><span class="swatch" style="background:#00F5FF;color:#111;">CAT-GL</span></td>
-                <td>Vidrio</td>
-                <td><strong>150°</strong></td>
-                <td><code>dataset/capturas/glass/</code> · Envases de vidrio</td>
-              </tr>
-              <tr>
-                <td><span class="swatch" style="background:#7C4DFF;color:#fff;">CAT-DG</span></td>
-                <td>Desecho General</td>
-                <td><strong>175°</strong></td>
-                <td><code>dataset/capturas/trash/</code> · No valorizables / RAEE</td>
-              </tr>
-              <tr>
-                <td><span class="swatch" style="background:#FF00E5;color:#fff;">CAT-NI</span></td>
-                <td>No Identificado</td>
-                <td><strong>0° (Standby)</strong></td>
-                <td>Revisión Humana (HITL) · Evita contaminación cruzada</td>
-              </tr>
+              <tr><td><span class="swatch" style="background:#FF1744;color:#fff;">CAT-PL</span></td><td>Plástico</td><td><strong>30°</strong></td><td>4.17%</td><td><code>plastic/</code> · PET/HDPE</td></tr>
+              <tr><td><span class="swatch" style="background:#FF9100;color:#111;">CAT-MT</span></td><td>Metal</td><td><strong>60°</strong></td><td>5.83%</td><td><code>metal/</code> · Latas / Aluminio</td></tr>
+              <tr><td><span class="swatch" style="background:#FFEA00;color:#111;">CAT-PC</span></td><td>Papel/Cartón</td><td><strong>90°</strong></td><td>7.50%</td><td><code>paper/</code> · Cartón limpio</td></tr>
+              <tr><td><span class="swatch" style="background:#39FF14;color:#111;">CAT-OR</span></td><td>Orgánico</td><td><strong>120°</strong></td><td>9.17%</td><td><code>organic/</code> · Compostaje</td></tr>
+              <tr><td><span class="swatch" style="background:#00F5FF;color:#111;">CAT-GL</span></td><td>Vidrio</td><td><strong>150°</strong></td><td>10.83%</td><td><code>glass/</code> · Vidrio reciclable</td></tr>
+              <tr><td><span class="swatch" style="background:#7C4DFF;color:#fff;">CAT-DG</span></td><td>Desecho Gral.</td><td><strong>175°</strong></td><td>12.22%</td><td><code>trash/</code> · No valorizables</td></tr>
+              <tr><td><span class="swatch" style="background:#FF00E5;color:#fff;">CAT-NI</span></td><td>No Identificado</td><td><strong>0°</strong></td><td>2.50%</td><td>Bandeja Revisión HITL</td></tr>
             </tbody>
           </table>
         </div>
 
-        <div class="card">
-          <h2>🔌 Hardware Edge (Raspberry Pi 4/5) y Equipo de Investigación</h2>
-          <p>
-            El procesamiento de visión computacional (pipeline YOLOv8 híbrido de 2 etapas + estabilizador temporal IoU)
-            corre localmente en la Raspberry Pi 4/5, publicando telemetría JSON vía MQTT hacia Node-RED / ThingsBoard.
-          </p>
+        <div class="section-card" style="margin-bottom:0;">
+          <h3 style="font-size:1.04rem; margin-bottom:8px;">🔌 Hardware Edge (Raspberry Pi 4/5) y Ejecución</h3>
           <table>
-            <thead>
-              <tr>
-                <th>Componente</th>
-                <th>Pin BCM</th>
-                <th>Función en Neuro_Trash_YL</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Componente</th><th>Pin BCM</th><th>Función</th></tr></thead>
             <tbody>
-              <tr>
-                <td>Servomotor Compuerta</td>
-                <td><code>GPIO 18 (PWM0)</code></td>
-                <td>Desvío angular (0°–175°) con señal PWM 50 Hz</td>
-              </tr>
-              <tr>
-                <td>Ultrasónico HC-SR04</td>
-                <td><code>GPIO 23 / 24</code></td>
-                <td>Medición de llenado (%) y alerta ≥ 80%</td>
-              </tr>
-              <tr>
-                <td>LED Estado OK</td>
-                <td><code>GPIO 27</code></td>
-                <td>Confirmación de material reciclable u orgánico</td>
-              </tr>
-              <tr>
-                <td>LED Alerta HITL</td>
-                <td><code>GPIO 22</code></td>
-                <td>Aviso de objeto con baja confianza / revisión humana</td>
-              </tr>
+              <tr><td>ServoMotor Compuerta</td><td><code>GPIO 18 (PWM0)</code></td><td>Desvío mecánico 0°–175° (50 Hz)</td></tr>
+              <tr><td>Ultrasónico HC-SR04</td><td><code>GPIO 23 / 24</code></td><td>Nivel de llenado (%) y alerta ≥ 80%</td></tr>
+              <tr><td>LED Verde / LED Rojo</td><td><code>GPIO 27 / 22</code></td><td>Indicador OK vs. Alerta HITL</td></tr>
             </tbody>
           </table>
-
-          <h2 style="margin-top:16px;">👥 Equipo de Investigación (ULACIT)</h2>
+          <h4 style="font-size:0.88rem; margin:14px 0 6px; color:#67e8f9;">👥 Equipo de Investigación — Grupo 3 (ULACIT)</h4>
           <div class="team-list">
             <span class="team-pill">Adrián Araya Aguilar</span>
-            <span class="team-pill">Julián Castro Montero</span>
-            <span class="team-pill">Alberto Chaves Villegas</span>
+            <span class="team-pill">José Julián Castro Montero</span>
+            <span class="team-pill">Alberto José Chaves Villegas</span>
             <span class="team-pill">Antony Solís Jara</span>
           </div>
+          <pre style="margin-top:12px;">git clone https://github.com/GenioMaluco/Neuro_Trash_YL.git
+cd Neuro_Trash_YL && streamlit run app_web.py</pre>
         </div>
       </div>
 
-      <div class="card">
-        <h2>📈 Figuras Experimentales IEEE y Gemelo Digital</h2>
-        <p>Resultados generados directamente con el benchmark del repositorio (`best.pt` sobre 2,527 imágenes TrashNet + capturas locales).</p>
+      <!-- Galería de Figuras -->
+      <div class="section-card" style="margin-top:18px;">
+        <div class="section-head">
+          <div>
+            <h3>🖼️ Galería de Figuras Experimentales y Póster del Gemelo Digital</h3>
+            <p>Haz clic en cualquier imagen para ampliarla en pantalla completa.</p>
+          </div>
+        </div>
         <div class="gallery">
-          <div class="fig-card wide">
+          <div class="fig-card wide" data-img="./assets/fig7_gemelo_digital.png" data-cap="Figura 7 · Gemelo Digital AR Neón + Lienzo HITL P1..Pn">
             <img src="./assets/fig7_gemelo_digital.png" alt="Gemelo Digital AR y HITL" loading="lazy" />
-            <div class="fig-cap"><strong>Figura 7 · Gemelo Digital AR + Lienzo HITL:</strong> Máscaras neón sobre siluetas reales, corrección de vértices P1..Pn y espejo de telemetría GPIO 18.</div>
+            <div class="fig-cap"><strong>Figura 7 · Gemelo Digital AR Neón + HITL:</strong> Siluetas GrabCut+Canny, vértices editables P1..Pn y espejo de telemetría GPIO 18.</div>
           </div>
-          <div class="fig-card">
+          <div class="fig-card" data-img="./assets/fig1_arquitectura_pipeline.png" data-cap="Figura 1 · Arquitectura AIoT en Cuatro Capas">
             <img src="./assets/fig1_arquitectura_pipeline.png" alt="Arquitectura Pipeline AIoT" loading="lazy" />
-            <div class="fig-cap"><strong>Figura 1 · Arquitectura del Pipeline AIoT:</strong> Flujo completo desde captura óptica hasta inferencia YOLOv8, actuación GPIO y telemetría MQTT.</div>
+            <div class="fig-cap"><strong>Figura 1 · Arquitectura AIoT en 4 Capas:</strong> Flujo completo desde captura óptica hasta inferencia Edge, GPIO y MQTT.</div>
           </div>
-          <div class="fig-card">
+          <div class="fig-card" data-img="./assets/fig2_entrenamiento_confusion.png" data-cap="Figura 2 · Curvas de Entrenamiento y Matriz de Confusión (92.74% Top-1)">
             <img src="./assets/fig2_entrenamiento_confusion.png" alt="Entrenamiento y Matriz de Confusión" loading="lazy" />
-            <div class="fig-cap"><strong>Figura 2 · Desempeño del Clasificador (92.74% Top-1):</strong> Curvas de entrenamiento y matriz de confusión por clase.</div>
+            <div class="fig-cap"><strong>Figura 2 · Desempeño del Clasificador (92.74% Top-1):</strong> Curvas de entrenamiento y matriz de confusión sobre 537 imágenes de validación.</div>
           </div>
-          <div class="fig-card">
+          <div class="fig-card" data-img="./assets/fig3_latencia_por_material.png" data-cap="Figura 3 · Latencia End-to-End por Material (SLA < 180 ms)">
             <img src="./assets/fig3_latencia_por_material.png" alt="Latencia por Material" loading="lazy" />
-            <div class="fig-cap"><strong>Figura 3 · Latencia por Material:</strong> Desglose de tiempos de detección, extracción de silueta y clasificación bajo SLA de 180 ms.</div>
+            <div class="fig-cap"><strong>Figura 3 · Latencia por Material:</strong> Desglose por etapa cumpliendo el 100% del SLA de 180 ms.</div>
           </div>
-          <div class="fig-card">
+          <div class="fig-card" data-img="./assets/fig4_escenas_reales_latencia.png" data-cap="Figura 4 · Validación en Escenas Reales No Controladas">
             <img src="./assets/fig4_escenas_reales_latencia.png" alt="Escenas Reales y Latencia" loading="lazy" />
-            <div class="fig-cap"><strong>Figura 4 · Validación en Escenas Reales:</strong> Evaluación end-to-end en condiciones reales con cumplimiento del 100% del SLA.</div>
+            <div class="fig-cap"><strong>Figura 4 · Escenas Reales:</strong> Resolución de confusión entre plástico transparente y vidrio en laboratorio real.</div>
+          </div>
+          <div class="fig-card wide" data-img="./assets/entregable7_poster.png" data-cap="Póster Oficial ULACIT · Entregable 7 (Gemelo Digital)">
+            <img src="./assets/entregable7_poster.png" alt="Póster Entregable 7 Gemelo Digital" loading="lazy" />
+            <div class="fig-cap"><strong>Póster Oficial ULACIT · Entregable 7:</strong> Producto metacognitivo de IoT Industrial, Realidad Aumentada y Gemelos Digitales.</div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: LOCAL EXECUTION & REPO -->
-    <section class="tab-panel" id="tab-run">
-      <div class="card">
-        <h2>💻 Ejecutar la Aplicación Completa (Streamlit + Cámara YOLO + HITL)</h2>
-        <p>
-          GitHub Pages aloja la simulación interactiva y la documentación técnica de forma 100% estática en el navegador.
-          Para ejecutar el motor de visión computacional <strong>YOLOv8 en vivo</strong> con cámara USB/CSI, teléfono (VDO.Ninja/OBS)
-          y reentrenamiento real en disco, ejecuta localmente:
-        </p>
-        <pre>git clone https://github.com/GenioMaluco/Neuro_Trash_YL.git
-cd Neuro_Trash_YL
-python -m venv .env
-.\.env\Scripts\activate
-pip install -r requirements.txt
-streamlit run app_web.py</pre>
-
-        <h2>🔁 Ciclo de Reentrenamiento Human-in-the-Loop (CLI o Web)</h2>
-        <pre>python dividir_dataset.py   # Mezcla TrashNet + capturas HITL (80/20 train/val)
-python entrenar_yolo.py     # Fine-tune YOLOv8n-cls -> runs/residuos/weights/best.pt
-python evalua.py            # Verificación Top-1 / Top-5</pre>
-
-        <p style="margin-top:12px;">
-          📦 Repositorio fuente en GitHub:
-          <a href="https://github.com/GenioMaluco/Neuro_Trash_YL" target="_blank" rel="noopener">
-            https://github.com/GenioMaluco/Neuro_Trash_YL
-          </a>
-        </p>
       </div>
     </section>
   </main>
 
+  <!-- ================================================================
+       PANEL FLOTANTE DEL TOUR GUIADO INTERACTIVO (5 PASOS)
+       ================================================================ -->
+  <div class="tour-panel" id="tourPanel" role="dialog" aria-label="Tour Guiado de Neuro Trash">
+    <div class="tour-top">
+      <span class="tour-badge" id="tourBadge">Paso 1 de 5</span>
+      <button class="btn-secondary" id="btnEndTour" style="padding:4px 10px; font-size:0.74rem;">✕ Cerrar Tour</button>
+    </div>
+    <div class="tour-title" id="tourTitle"></div>
+    <div class="tour-desc" id="tourDesc"></div>
+    <div class="tour-footer">
+      <div class="tour-dots" id="tourDots"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-secondary" id="btnTourPrev" style="padding:6px 12px; font-size:0.78rem;">← Anterior</button>
+        <button class="btn-primary" id="btnTourNext" style="padding:6px 14px; font-size:0.78rem;">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       MODAL VISOR DE PDF / DOCUMENTOS
+       ================================================================ -->
+  <div class="modal-backdrop" id="docModal">
+    <div class="doc-modal-box">
+      <div class="doc-modal-head">
+        <div>
+          <strong id="docModalTitle" style="font-size:0.94rem; color:#f8fafc;">Visor de Documento</strong>
+          <div id="docModalSub" style="font-size:0.75rem; color:var(--muted);"></div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <a class="doc-btn view" id="docModalExt" href="#" target="_blank" rel="noopener">↗ Abrir aparte</a>
+          <a class="doc-btn" id="docModalDl" href="#" download>⬇ Descargar</a>
+          <button class="btn-secondary" id="btnCloseDocModal" style="padding:6px 11px; font-size:0.8rem;">✕ Cerrar</button>
+        </div>
+      </div>
+      <iframe class="doc-modal-iframe" id="docModalFrame" title="Vista previa del documento"></iframe>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       LIGHTBOX PARA FIGURAS
+       ================================================================ -->
+  <div class="modal-backdrop" id="imgModal">
+    <div class="img-lightbox-box">
+      <div class="doc-modal-head">
+        <strong id="imgModalTitle" style="font-size:0.88rem; color:#f8fafc;"></strong>
+        <button class="btn-secondary" id="btnCloseImgModal" style="padding:5px 10px; font-size:0.78rem;">✕ Cerrar</button>
+      </div>
+      <img id="imgModalSrc" src="" alt="Vista ampliada" />
+    </div>
+  </div>
+
   <footer>
-    Neuro_Trash_YL · Proyecto Final de Integración de Soluciones de IoT, Datos e Inteligencia Artificial · ULACIT
+    Neuro_Trash_YL · Grupo 3 (ULACIT 2026) ·
+    <a href="https://github.com/GenioMaluco/Neuro_Trash_YL" target="_blank" rel="noopener">Repositorio GitHub</a> ·
+    <a href="./simulacion_gemelo_digital.html" target="_blank" rel="noopener">Simulación Pantalla Completa</a>
   </footer>
 
   <script>
-    const buttons = document.querySelectorAll(".tab-btn");
-    const panels = {
-      sim: document.getElementById("tab-sim"),
-      arch: document.getElementById("tab-arch"),
-      run: document.getElementById("tab-run")
+    // =========================================================================
+    // 1. CATÁLOGO OFICIAL DE ENTREGABLES DEL PROYECTO (GRUPO 3)
+    // =========================================================================
+    const DELIVERABLES = [
+      {
+        id: "ieee-pdf",
+        title: "Artículo Científico IEEE — Neuro Trash (Trabajo Completo)",
+        category: "ieee",
+        tagLabel: "Artículo IEEE",
+        tagColor: "#39FF14",
+        tagFg: "#04140a",
+        file: "./entregables/Neuro_Trash_IEEE.pdf",
+        ext: "PDF · 1.35 MB",
+        previewable: true,
+        featured: true,
+        quick: true,
+        desc: "Documento científico final en formato IEEEtran: formulación matemática, arquitectura AIoT en 4 capas, Test Sets A/B/C, matriz de confusión y conclusiones."
+      },
+      {
+        id: "ent-7",
+        title: "Entregable 7 — Gemelo Digital AR Neón y HITL",
+        category: "meta",
+        tagLabel: "Metacognitivo #7",
+        tagColor: "#00F5FF",
+        tagFg: "#041218",
+        file: "./entregables/Entregable7_Gemelo_Digital.pdf",
+        ext: "PDF · 1.10 MB",
+        previewable: true,
+        featured: true,
+        quick: true,
+        desc: "Póster oficial ULACIT del Gemelo Digital: siluetas neón AR, lienzo clicable HITL P1..Pn, espejo GPIO 18 y reentrenamiento web."
+      },
+      {
+        id: "poster-g3",
+        title: "PosterPaper Oficial — Entregable 5 (Grupo 3)",
+        category: "expo",
+        tagLabel: "Póster Oficial",
+        tagColor: "#FFEA00",
+        tagFg: "#141100",
+        file: "./entregables/PosterPaper_Entregable5_Grupo3.pdf",
+        ext: "PDF · 0.72 MB",
+        previewable: true,
+        featured: false,
+        quick: true,
+        desc: "Póster científico de exposición de Grupo 3 resumiendo el problema, arquitectura, resultados y viabilidad de Neuro Trash."
+      },
+      {
+        id: "ent-1",
+        title: "Entregable 1 — Idea del Proyecto y Problemática",
+        category: "meta",
+        tagLabel: "Metacognitivo #1",
+        tagColor: "#FF1744",
+        tagFg: "#ffffff",
+        file: "./entregables/Entregable1_Idea_del_Proyecto.pdf",
+        ext: "PDF · 2.59 MB",
+        previewable: true,
+        desc: "Definición del problema de gestión de residuos sólidos, justificación ambiental y propuesta de estación inteligente AIoT."
+      },
+      {
+        id: "ent-2",
+        title: "Entregable 2 — Arquitectura de Solución IoT",
+        category: "meta",
+        tagLabel: "Metacognitivo #2",
+        tagColor: "#FF9100",
+        tagFg: "#111111",
+        file: "./entregables/Entregable2_Arquitectura.pdf",
+        ext: "PDF · 0.57 MB",
+        previewable: true,
+        desc: "Diseño por capas (Percepción, Edge/Fog, Red MQTT, Actuación y Nube) y selección de componentes electrónicos."
+      },
+      {
+        id: "ent-3",
+        title: "Entregable 3 — Selección del Modelo de IA",
+        category: "meta",
+        tagLabel: "Metacognitivo #3",
+        tagColor: "#FFEA00",
+        tagFg: "#111111",
+        file: "./entregables/Entregable3_Seleccion_del_Modelo.pdf",
+        ext: "PDF · 0.57 MB",
+        previewable: true,
+        desc: "Comparativa técnica de arquitecturas de visión computacional (MobileNetV3, k-NN, YOLOv8) para inferencia en el borde."
+      },
+      {
+        id: "ent-4",
+        title: "Entregable 4 — Pipeline de Datos y Dataset",
+        category: "meta",
+        tagLabel: "Metacognitivo #4",
+        tagColor: "#39FF14",
+        tagFg: "#111111",
+        file: "./entregables/Entregable4_Pipeline_de_Datos.pdf",
+        ext: "PDF · 0.57 MB",
+        previewable: true,
+        desc: "Ingesta, curación, aumento de datos, división train/val (80/20) y flujo de telemetría estructurada."
+      },
+      {
+        id: "ent-5",
+        title: "Entregable 5 — Caso Aplicado (ULACIT y Municipalidades)",
+        category: "meta",
+        tagLabel: "Metacognitivo #5",
+        tagColor: "#00F5FF",
+        tagFg: "#111111",
+        file: "./entregables/Entregable5_Caso_Aplicado.pdf",
+        ext: "PDF · 0.57 MB",
+        previewable: true,
+        desc: "Escenario operativo real, alertas al 80% de llenado para rutas de recolección, impacto y viabilidad económica."
+      },
+      {
+        id: "ent-13",
+        title: "Entregable 13 — Seguridad, Privacidad y Confianza AIoT",
+        category: "meta",
+        tagLabel: "Metacognitivo #13",
+        tagColor: "#7C4DFF",
+        tagFg: "#ffffff",
+        file: "./entregables/Entregable13_Seguridad_y_Confianza.pdf",
+        ext: "PDF · 0.70 MB",
+        previewable: true,
+        desc: "Análisis de amenazas en nodos Edge/MQTT, privacidad óptica (filtrado de personas) y gobernanza de datos."
+      },
+      {
+        id: "guion-expo",
+        title: "Guión de Exposición Final — Proyecto IoT Grupo 3",
+        category: "expo",
+        tagLabel: "Exposición",
+        tagColor: "#FF00E5",
+        tagFg: "#ffffff",
+        file: "./entregables/Guion_Exposicion_Proyecto_IoT_Grupo3.pdf",
+        ext: "PDF · 0.22 MB",
+        previewable: true,
+        desc: "Estructura narrativa y distribución de tiempos del equipo para la defensa técnica del proyecto."
+      },
+      {
+        id: "ieee-tex",
+        title: "Código Fuente LaTeX del Artículo IEEE",
+        category: "ieee",
+        tagLabel: "Fuente LaTeX",
+        tagColor: "#39FF14",
+        tagFg: "#04140a",
+        file: "./entregables/Neuro_Trash_IEEE.tex",
+        ext: "TEX · 40 KB",
+        previewable: false,
+        desc: "Archivo fuente LaTeX (`IEEEtran`) compilable en Overleaf con todas las ecuaciones, tablas y referencias."
+      },
+      {
+        id: "bench-json",
+        title: "Resultados Completos del Benchmark (JSON)",
+        category: "datos",
+        tagLabel: "Dataset JSON",
+        tagColor: "#00F5FF",
+        tagFg: "#041218",
+        file: "./entregables/resultados_benchmark.json",
+        ext: "JSON · 40 KB",
+        previewable: false,
+        desc: "Métricas reproducibles exactas de Test Set A (537 imágenes) y Test Set B (180 muestras estratificadas)."
+      },
+      {
+        id: "bench-csv",
+        title: "Tabla de Latencias E2E por Imagen (CSV)",
+        category: "datos",
+        tagLabel: "Datos CSV",
+        tagColor: "#FF9100",
+        tagFg: "#111111",
+        file: "./entregables/resultados_test_set_b.csv",
+        ext: "CSV · 40 KB",
+        previewable: false,
+        desc: "Registro por imagen de tiempos de detección, silueta, clasificación y cumplimiento del SLA de 180 ms."
+      }
+    ];
+
+    // =========================================================================
+    // 2. SISTEMA DE PESTAÑAS
+    // =========================================================================
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = {
+      presentacion: document.getElementById("tab-presentacion"),
+      entregables: document.getElementById("tab-entregables"),
+      simulacion: document.getElementById("tab-simulacion"),
+      resultados: document.getElementById("tab-resultados")
     };
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        buttons.forEach((b) => b.classList.toggle("active", b === btn));
-        Object.entries(panels).forEach(([k, el]) => el.classList.toggle("active", k === target));
+
+    function switchTab(name, scrollTop = false) {
+      tabBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      Object.entries(tabPanels).forEach(([k, el]) => el.classList.toggle("active", k === name));
+      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    tabBtns.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab, true)));
+    document.getElementById("brandHome").addEventListener("click", () => switchTab("presentacion", true));
+    document.getElementById("heroGoSim").addEventListener("click", () => switchTab("simulacion", true));
+    document.getElementById("heroGoDocs").addEventListener("click", () => switchTab("entregables", true));
+    document.getElementById("quickAllDocs").addEventListener("click", () => switchTab("entregables", true));
+    document.getElementById("tutTrySim").addEventListener("click", () => switchTab("simulacion", true));
+    document.getElementById("heroOpenPaper").addEventListener("click", () => openDocModal(DELIVERABLES[0]));
+
+    // =========================================================================
+    // 3. GUÍA TUTORIAL INTERACTIVA EN 4 PASOS
+    // =========================================================================
+    const TUTORIAL_DATA = [
+      {
+        title: "Paso 1 · Captura Óptica Multifocal y Sensórica de Llenado",
+        text: "El residuo entra a la zona de escaneo (banda transportadora o estación de depósito). El sistema procesa video en vivo desde cámara USB/CSI en Raspberry Pi, cámara inalámbrica del teléfono vía VDO.Ninja/OBS o imágenes del laboratorio, mientras el sensor ultrasónico HC-SR04 (GPIO 23/24) monitorea el porcentaje de llenado de cada contenedor."
+      },
+      {
+        title: "Paso 2 · Motor Híbrido YOLOv8 + Extracción de Silueta AR Neón",
+        text: "En una primera sub-etapa, YOLOv8n o YOLOv8s-World localiza los residuos e ignora personas o mobiliario. Luego se extrae el contorno real del objeto (GrabCut + Canny), se recorta sin ruido del fondo y YOLOv8n-cls (best.pt, 92.74% Top-1) clasifica el material y dibuja la máscara AR en uno de los 7 colores del arcoíris con estabilización temporal IoU."
+      },
+      {
+        title: "Paso 3 · Gemelo Digital, Raspberry Pi (GPIO 18) y ServoMotor",
+        text: "El Gemelo Digital traduce la categoría detectada a un ángulo mecánico exacto (30° Plástico, 60° Metal, 90° Papel/Cartón, 120° Orgánico, 150° Vidrio, 175° Desecho General) y genera la señal PWM (50 Hz) en GPIO 18 para girar la compuerta desviadora, publicando simultáneamente la telemetría JSON por MQTT."
+      },
+      {
+        title: "Paso 4 · Aprendizaje Activo Human-in-the-Loop (HITL) y Reentrenamiento",
+        text: "Si la confianza combinada es menor al umbral de certeza, el sistema marca el objeto como No Identificado (magenta, 0° Standby) para evitar contaminación cruzada y lo deposita en la bandeja HITL. Un operador humano revisa los elementos acumulados, corrige su contorno y categoría, los despacha a su carpeta correcta y dispara el reentrenamiento (fine-tune) de best.pt."
+      }
+    ];
+
+    let currentTut = 0;
+    const tutCards = document.querySelectorAll(".tut-card");
+    function setTutorialStep(idx) {
+      currentTut = (idx + TUTORIAL_DATA.length) % TUTORIAL_DATA.length;
+      tutCards.forEach((c) => c.classList.toggle("active", Number(c.dataset.step) === currentTut));
+      document.getElementById("tutDetailTitle").textContent = TUTORIAL_DATA[currentTut].title;
+      document.getElementById("tutDetailText").textContent = TUTORIAL_DATA[currentTut].text;
+    }
+    tutCards.forEach((c) => c.addEventListener("click", () => setTutorialStep(Number(c.dataset.step))));
+    document.getElementById("tutPrev").addEventListener("click", () => setTutorialStep(currentTut - 1));
+    document.getElementById("tutNext").addEventListener("click", () => setTutorialStep(currentTut + 1));
+
+    // =========================================================================
+    // 4. RENDERIZADO DE BIBLIOTECA DE ENTREGABLES Y VISOR PDF
+    // =========================================================================
+    const docModal = document.getElementById("docModal");
+    const docModalFrame = document.getElementById("docModalFrame");
+    const docModalTitle = document.getElementById("docModalTitle");
+    const docModalSub = document.getElementById("docModalSub");
+    const docModalExt = document.getElementById("docModalExt");
+    const docModalDl = document.getElementById("docModalDl");
+
+    function openDocModal(doc) {
+      docModalTitle.textContent = doc.title;
+      docModalSub.textContent = `${doc.tagLabel} · ${doc.ext}`;
+      docModalExt.href = doc.file;
+      docModalDl.href = doc.file;
+      docModalFrame.src = doc.file;
+      docModal.classList.add("open");
+    }
+
+    function closeDocModal() {
+      docModal.classList.remove("open");
+      docModalFrame.src = "";
+    }
+
+    document.getElementById("btnCloseDocModal").addEventListener("click", closeDocModal);
+    docModal.addEventListener("click", (e) => { if (e.target === docModal) closeDocModal(); });
+
+    function createDocCard(doc) {
+      const card = document.createElement("div");
+      card.className = "doc-card" + (doc.featured ? " featured" : "");
+      card.innerHTML = `
+        <div>
+          <div class="doc-top">
+            <span class="doc-tag" style="background:${doc.tagColor}; color:${doc.tagFg};">${doc.tagLabel}</span>
+            <span class="doc-ext">${doc.ext}</span>
+          </div>
+          <div class="doc-title">${doc.title}</div>
+          <div class="doc-desc">${doc.desc}</div>
+        </div>
+        <div class="doc-actions">
+          ${doc.previewable ? `<button class="doc-btn view" data-view="${doc.id}">👁️ Ver aquí</button>` : `<a class="doc-btn view" href="${doc.file}" target="_blank" rel="noopener">👁️ Abrir archivo</a>`}
+          <a class="doc-btn" href="${doc.file}" download>⬇ Descargar</a>
+        </div>
+      `;
+      const viewBtn = card.querySelector("[data-view]");
+      if (viewBtn) {
+        viewBtn.addEventListener("click", () => openDocModal(doc));
+      }
+      return card;
+    }
+
+    // Acceso rápido en Presentación
+    const quickGrid = document.getElementById("quickDocGrid");
+    DELIVERABLES.filter((d) => d.quick).forEach((d) => quickGrid.appendChild(createDocCard(d)));
+
+    // Biblioteca completa con filtro + búsqueda
+    let activeFilter = "all";
+    const allGrid = document.getElementById("allDocGrid");
+    const searchInput = document.getElementById("docSearch");
+
+    function renderAllDocs() {
+      const q = searchInput.value.trim().toLowerCase();
+      allGrid.innerHTML = "";
+      const list = DELIVERABLES.filter((d) => {
+        const matchCat = activeFilter === "all" || d.category === activeFilter;
+        const matchQ = !q || d.title.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.tagLabel.toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
+      if (!list.length) {
+        allGrid.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); padding:24px; text-align:center;">No se encontraron archivos con ese criterio.</div>`;
+        return;
+      }
+      list.forEach((d) => allGrid.appendChild(createDocCard(d)));
+    }
+
+    document.querySelectorAll("#docFilters .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll("#docFilters .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderAllDocs();
+      });
+    });
+    searchInput.addEventListener("input", renderAllDocs);
+    renderAllDocs();
+
+    // =========================================================================
+    // 5. LIGHTBOX DE IMÁGENES
+    // =========================================================================
+    const imgModal = document.getElementById("imgModal");
+    document.querySelectorAll(".fig-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.getElementById("imgModalSrc").src = card.dataset.img;
+        document.getElementById("imgModalTitle").textContent = card.dataset.cap;
+        imgModal.classList.add("open");
+      });
+    });
+    document.getElementById("btnCloseImgModal").addEventListener("click", () => imgModal.classList.remove("open"));
+    imgModal.addEventListener("click", (e) => { if (e.target === imgModal) imgModal.classList.remove("open"); });
+
+    // =========================================================================
+    // 6. MODAL DE BIENVENIDA + TOUR GUIADO INTERACTIVO (5 PASOS)
+    // =========================================================================
+    const welcomeModal = document.getElementById("welcomeModal");
+    const tourPanel = document.getElementById("tourPanel");
+
+    const TOUR_STEPS = [
+      {
+        tab: "presentacion",
+        targetId: "sec-objetivos",
+        title: "1. ¿Qué problema resuelve Neuro Trash?",
+        desc: "Aquí encuentras los 4 objetivos clave del proyecto: automatizar la separación de residuos con hardware accesible (Raspberry Pi 4/5), operar bajo 180 ms en el borde, evitar contaminación cruzada con HITL y reportar llenado por MQTT."
+      },
+      {
+        tab: "presentacion",
+        targetId: "sec-tutorial",
+        title: "2. Guía Tutorial: Cómo funciona en 4 etapas",
+        desc: "Haz clic en las tarjetas 01 a 04 para recorrer el flujo técnico completo: Captura Óptica → Motor Híbrido YOLOv8 + Silueta AR → Actuación PWM en GPIO 18 (ServoMotor) → Revisión Humana (HITL) y reentrenamiento."
+      },
+      {
+        tab: "entregables",
+        targetId: "sec-entregables",
+        title: "3. Artículo Científico IEEE y Productos Metacognitivos",
+        desc: "En esta biblioteca están listados los 13 entregables oficiales de Grupo 3 (Artículo IEEE, Entregables Metacognitivos 1, 2, 3, 4, 5, 7 y 13, Póster Oficial, Guión y Benchmarks). Puedes abrir cualquier PDF aquí mismo con '👁️ Ver aquí' o descargarlo."
+      },
+      {
+        tab: "resultados",
+        targetId: "sec-resultados",
+        title: "4. Resultados del Trabajo Completo y Evidencia IEEE",
+        desc: "Revisa la evolución desde la Fase 1 hasta la arquitectura final, los resultados por material (92.74% Top-1, 100% SLA < 180 ms), la tabla arcoíris de ángulos del ServoMotor y las figuras experimentales ampliables."
+      },
+      {
+        tab: "simulacion",
+        targetId: "sec-simulacion",
+        title: "5. ¡Ahora explora la Simulación Interactiva en Vivo!",
+        desc: "Observa cómo cada objeto pasa por la banda transportadora, la Raspberry Pi envía el grado PWM al ServoMotor hacia la carpeta destino y los objetos ambiguos se acumulan en HITL para que tú los clasifiques y reentrenes el modelo."
+      }
+    ];
+
+    let tourIdx = 0;
+
+    function clearTourHighlights() {
+      document.querySelectorAll(".tour-highlight").forEach((el) => el.classList.remove("tour-highlight"));
+    }
+
+    function showTourStep(idx) {
+      tourIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+      const step = TOUR_STEPS[tourIdx];
+      clearTourHighlights();
+      switchTab(step.tab, false);
+
+      document.getElementById("tourBadge").textContent = `Paso ${tourIdx + 1} de ${TOUR_STEPS.length}`;
+      document.getElementById("tourTitle").textContent = step.title;
+      document.getElementById("tourDesc").textContent = step.desc;
+      document.getElementById("btnTourPrev").disabled = tourIdx === 0;
+      document.getElementById("btnTourNext").textContent =
+        tourIdx === TOUR_STEPS.length - 1 ? "✅ Finalizar y Explorar" : "Siguiente →";
+
+      const dotsWrap = document.getElementById("tourDots");
+      dotsWrap.innerHTML = "";
+      TOUR_STEPS.forEach((_, i) => {
+        const d = document.createElement("span");
+        d.className = "tour-dot" + (i === tourIdx ? " active" : "");
+        d.addEventListener("click", () => showTourStep(i));
+        dotsWrap.appendChild(d);
+      });
+
+      const targetEl = document.getElementById(step.targetId);
+      if (targetEl) {
+        targetEl.classList.add("tour-highlight");
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      }
+    }
+
+    function startTour() {
+      welcomeModal.classList.remove("open");
+      tourPanel.classList.add("open");
+      showTourStep(0);
+    }
+
+    function endTour() {
+      tourPanel.classList.remove("open");
+      clearTourHighlights();
+    }
+
+    function closeWelcome() {
+      welcomeModal.classList.remove("open");
+    }
+
+    document.getElementById("btnStartTour").addEventListener("click", startTour);
+    document.getElementById("btnCloseWelcome").addEventListener("click", closeWelcome);
+    document.getElementById("btnWelcomeX").addEventListener("click", closeWelcome);
+    document.getElementById("btnReplayTour").addEventListener("click", startTour);
+    document.getElementById("btnEndTour").addEventListener("click", endTour);
+    document.getElementById("btnTourPrev").addEventListener("click", () => showTourStep(tourIdx - 1));
+    document.getElementById("btnTourNext").addEventListener("click", () => {
+      if (tourIdx === TOUR_STEPS.length - 1) endTour();
+      else showTourStep(tourIdx + 1);
+    });
+
+    // Atajos de teclado (Escape cierra modales/tour, flechas navegan el tour)
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeWelcome();
+        endTour();
+        closeDocModal();
+        imgModal.classList.remove("open");
+      } else if (tourPanel.classList.contains("open")) {
+        if (e.key === "ArrowRight") {
+          if (tourIdx < TOUR_STEPS.length - 1) showTourStep(tourIdx + 1);
+        } else if (e.key === "ArrowLeft") {
+          if (tourIdx > 0) showTourStep(tourIdx - 1);
+        }
+      }
     });
   </script>
 </body>

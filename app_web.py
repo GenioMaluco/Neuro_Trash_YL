@@ -63,12 +63,14 @@ from src.hitl_click_canvas import (
     restore_hitl_points,
 )
 
+SOURCE_PRESENTATION = "🎓 Presentación, Entregables y Tutorial"
+SOURCE_SIMULATION = "🏭 Simulación Banda + Servo RPi + HITL"
 SOURCE_CAMERA = "📷 Cámara Instalada (USB / CSI / OBS)"
 SOURCE_PHONE = "📱 Vínculo de Sitio Web / Teléfono (URL / VDO.Ninja)"
 SOURCE_HITL = "🖼️ Laboratorio e entrenamiento HITL"
-SOURCE_SIMULATION = "🏭 Simulación Banda + Servo RPi + HITL"
-SOURCE_OPTIONS = [SOURCE_CAMERA, SOURCE_PHONE, SOURCE_HITL, SOURCE_SIMULATION]
+SOURCE_OPTIONS = [SOURCE_PRESENTATION, SOURCE_SIMULATION, SOURCE_CAMERA, SOURCE_PHONE, SOURCE_HITL]
 SIMULATION_HTML_PATH = Path(__file__).resolve().parent / "simulacion_gemelo_digital.html"
+from src.presentation_hub import render_presentation_hub, show_welcome_tour_dialog
 from src.telemetry import EdgeTelemetryManager
 from src.visualizer import draw_hud
 
@@ -120,10 +122,22 @@ st.session_state.setdefault("cameras_scanned", False)
 st.session_state.setdefault("detected_cameras", [])
 st.session_state.setdefault("hitl_points", {})
 st.session_state.setdefault("hitl_points_orig", {})
+st.session_state.setdefault("welcome_dismissed", False)
+st.session_state.setdefault("tour_active", False)
+st.session_state.setdefault("tour_step", 0)
+
+pending_mode = st.session_state.pop("pending_mode", None)
+if pending_mode in SOURCE_OPTIONS:
+    st.session_state.source_type = pending_mode
 
 if st.session_state.pop("go_hitl", False):
     st.session_state.source_type = SOURCE_HITL
     st.session_state.hitl_image_source = "capture"
+    st.session_state.run_live = False
+
+
+def _go_to_mode(target_mode: str) -> None:
+    st.session_state.pending_mode = target_mode
     st.session_state.run_live = False
 
 
@@ -254,10 +268,14 @@ def render_live_local_camera():
 with st.sidebar:
     st.title("♻️ Neuro_Trash_YL")
     st.caption("Nodo Edge: **Raspberry Pi 4 / 5** | Visión YOLOv8 Híbrida")
+    if st.button("🧭 Abrir Tour Guiado", width="stretch"):
+        st.session_state.welcome_dismissed = False
+        st.session_state.tour_active = False
+        st.rerun()
 
-    st.subheader("1. Fuente de Video / Cámara")
+    st.subheader("1. Navegación / Fuente")
     source_type = st.radio(
-        "Selecciona el origen de captura:",
+        "Selecciona una vista o origen de captura:",
         options=SOURCE_OPTIONS,
         key="source_type",
     )
@@ -311,6 +329,19 @@ with st.sidebar:
         )
     st.markdown(badges_html, unsafe_allow_html=True)
 
+
+# Mostrar modal de bienvenida / Tour Guiado al inicio de la sesión
+if not st.session_state.get("welcome_dismissed", False) or st.session_state.get("tour_active", False):
+    st.session_state.welcome_dismissed = True
+    show_welcome_tour_dialog(_go_to_mode, SOURCE_SIMULATION)
+
+# ============================================================================
+# MODO 0: WEB DE PRESENTACIÓN, ENTREGABLES (IEEE + METACOGNITIVOS) Y TUTORIAL
+# ============================================================================
+if source_type == SOURCE_PRESENTATION:
+    _release_live_cap()
+    render_presentation_hub(_go_to_mode, SOURCE_SIMULATION, SOURCE_HITL)
+    st.stop()
 
 # ============================================================================
 # MODO 4: SIMULACIÓN GEMELO DIGITAL + BANDA + SERVO RASPBERRY PI + HITL

@@ -1,0 +1,441 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Neuro Trash: Arquitectura Hibrida de Deteccion Optica en el Borde, Gemelo Digital y Telemetria IoT para la Segregacion Autonoma de Residuos en Tiempo Real
+\thanks{Trabajo desarrollado en el marco del curso 87-0051 / 16-0700 Integracion de Soluciones de Internet de las Cosas, Datos e Inteligencia Artificial, Licenciatura en Ingenieria en Inteligencia Artificial, Universidad Latinoamericana de Ciencia y Tecnologia (ULACIT), Costa Rica, 2026.}
+}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Adri\'an Araya Aguilar}
+\IEEEauthorblockA{\textit{Facultad de Ingenier\'ia} \\
+\textit{ULACIT}\\
+San Jos\'e, Costa Rica \\
+Grupo 3 -- Proyecto Neuro Trash}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Jos\'e Juli\'an Castro Montero}
+\IEEEauthorblockA{\textit{Facultad de Ingenier\'ia} \\
+\textit{ULACIT}\\
+San Jos\'e, Costa Rica \\
+Grupo 3 -- Proyecto Neuro Trash}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Alberto Jos\'e Chaves Villegas}
+\IEEEauthorblockA{\textit{Facultad de Ingenier\'ia} \\
+\textit{ULACIT}\\
+San Jos\'e, Costa Rica \\
+Grupo 3 -- Proyecto Neuro Trash}
+\and
+\IEEEauthorblockN{4\textsuperscript{th} Antony Sol\'is Jara}
+\IEEEauthorblockA{\textit{Facultad de Ingenier\'ia} \\
+\textit{ULACIT}\\
+San Jos\'e, Costa Rica \\
+Grupo 3 -- Proyecto Neuro Trash}
+}
+
+\maketitle
+
+\begin{abstract}
+La segregacion automatizada de residuos solidos constituye un problema sensible al tiempo que exige combinar baja latencia operativa, robustez visual frente a fondos complejos y supervision remota de bajo costo. Este articulo presenta el diseno, la formulacion matematica y la validacion experimental de Neuro Trash, una estacion ciberfisica de Inteligencia Artificial e Internet de las Cosas (AIoT) ejecutada en el borde sobre Raspberry Pi. A partir de una primera fase basada en embeddings de MobileNetV3 y clasificadores por distancia sobre fondo controlado, el sistema evoluciono hacia un motor hibrido de dos etapas que integra localizacion espacial mediante YOLOv8n o YOLOv8s-World, extraccion de silueta por GrabCut, Canny y transformada de distancia euclidiana, clasificacion fina de material mediante YOLOv8n-cls, fusion experta de confianza, estabilizacion multi-objeto por interseccion sobre union, actuacion cinematica por modulacion de ancho de pulso, telemetria MQTT y reentrenamiento interactivo Human-in-the-Loop. Para evaluar el desempeno real se construyeron tres conjuntos de prueba reproducibles. En validacion directa sobre 537 imagenes de seis materiales, YOLOv8n-cls alcanzo 92.74 por ciento de exactitud Top-1, 100.00 por ciento Top-5 y 91.07 por ciento de Macro-F1 con un tiempo medio de reaccion de 4.86 ms. En evaluacion extremo a extremo sobre 180 muestras estratificadas, el modo hibrido rapido registro una latencia media de 58.43 ms (17.12 cuadros por segundo) y el modo hibrido de vocabulario abierto registro 94.51 ms (10.58 cuadros por segundo), cumpliendo en el 100 por ciento de los eventos el acuerdo de nivel de servicio de 180 ms. Las pruebas en escenas de laboratorio no controladas demuestran la resolucion de confusiones criticas entre plastico transparente y vidrio, al tiempo que evidencian el compromiso entre velocidad, cobertura de vocabulario abierto y deriva de dominio por recortes sobre fondos uniformes.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AIoT, aprendizaje activo, clasificacion de residuos, computacion en el borde, gemelo digital, GrabCut, MQTT, Raspberry Pi, tiempo real, YOLOv8.
+\end{IEEEkeywords}
+
+\section{Introducci\'on}
+La gesti\'on eficiente de residuos s\'olidos urbanos, institucionales e industriales constituye uno de los retos operativos y ambientales m\'as apremiantes para las ciudades contempor\'aneas. Los procesos convencionales de separaci\'on manual resultan lentos, costosos, propensos al error humano y exponen al personal a riesgos sanitarios. Por otra parte, las soluciones industriales automatizadas basadas en espectr\'ometros de infrarrojo cercano (NIR) o c\'amaras tridimensionales presentan barreras de inversi\'on que impiden su adopci\'on masiva en campus universitarios, municipalidades y peque\~nas industrias \cite{b1}.
+
+La convergencia de la Inteligencia Artificial (IA) y la Internet de las Cosas (IoT), denominada AIoT, junto con el paradigma de computaci\'on en el borde (\textit{Edge/Fog Computing}), permite desplazar la inferencia de visi\'on computacional hacia nodos embebidos econ\'omicos situados junto al sensor \cite{b1}, potenciando edificios y campus de alto desempe\~no sostenible \cite{b12}. En aplicaciones sensibles al tiempo como la segregaci\'on autom\'atica sobre una compuerta mec\'anica, transmitir fotogramas crudos hacia la nube introduce retardos variables, alto consumo de ancho de banda y dependencia cr\'itica de la conectividad. Por consiguiente, la decisi\'on de clasificaci\'on y el accionamiento f\'isico deben ejecutarse localmente dentro de una cota estricta de latencia ($\le 180\;\text{ms}$), reservando la capa de nube para telemetr\'ia ligera, anal\'itica hist\'orica y coordinaci\'on log\'istica.
+
+El proyecto \textbf{Neuro Trash} (\texttt{Neuro\_Trash\_YL}) fue concebido y desarrollado de forma incremental a lo largo de siete hitos de ingenier\'ia en ULACIT. En su fase inicial (Entregables 1 al 5), el prototipo emple\'o captura RGB sobre fondo controlado con \texttt{ESP32-CAM}, extracci\'on de vectores de caracter\'isticas con \texttt{MobileNetV3} \cite{b2}, reducci\'on dimensional mediante PCA/SVD y clasificaci\'on por vecinos m\'as cercanos ($k$-NN) con distancia Manhattan sobre un conjunto piloto de $600$ im\'agenes ($5$ clases), alcanzando $93.1\%$ de exactitud en validaci\'on cruzada $5$-fold y latencias de telemetr\'ia de $120$--$180\;\text{ms}$. Sin embargo, las pruebas en entornos reales revelaron tres limitaciones estructurales: (i) la clasificaci\'on sobre imagen completa fallaba ante fondos ruidosos, presencia humana y m\'ultiples objetos simult\'aneos; (ii) las botellas de tereftalato de polietileno (PET) transparentes sufr\'ian confusi\'on especular con vidrio; y (iii) la memoria limitada de la \texttt{ESP32-CAM} restring\'ia la ejecuci\'on nativa de redes convolucionales profundas.
+
+Para superar estas restricciones, la arquitectura vigente migr\'o el nodo de borde a \textbf{Raspberry Pi 4/5} e implement\'o un motor h\'ibrido de dos etapas con \texttt{YOLOv8} \cite{b3}, \texttt{YOLO-World} \cite{b4}, extracci\'on de siluetas con \texttt{GrabCut} \cite{b5} y \texttt{Canny} \cite{b6}, estabilizaci\'on temporal multi-objeto, un Gemelo Digital (\textit{Digital Twin}) con interfaz de Realidad Aumentada (AR) ne\'on en siete colores del arco\'iris y un ciclo interactivo \textit{Human-in-the-Loop} (HITL) fundamentado en muestreo por incertidumbre \cite{b7}.
+
+Las contribuciones principales de este art\'iculo son:
+\begin{enumerate}
+\item La formalizaci\'on matem\'atica integral del \textit{pipeline} de \texttt{Neuro\_Trash\_YL}, documentando las ecuaciones de detecci\'on, segmentaci\'on de silueta, clasificaci\'on profunda, fusi\'on experta, seguimiento temporal, contraste perceptual y control ciberf\'isico por PWM y ultrasonido.
+\item El dise\~no y la ejecuci\'on de tres conjuntos de prueba reproducibles (\textit{Test Sets A, B y C}) que cuantifican el tiempo de reacci\'on real en milisegundos (ms) por etapa y por tipo de material para ambos motores h\'ibridos (\texttt{fast\_hybrid} y \texttt{world\_hybrid}).
+\item Un an\'alisis cr\'itico de los hallazgos experimentales, incluyendo el compromiso latencia-sem\'antica y el efecto de deriva de dominio cuando se aplica detecci\'on multi-objeto sobre recortes de estudio pre-encuadrados.
+\end{enumerate}
+
+\section{Evoluci\'on y Arquitectura del Sistema AIoT}
+
+\subsection{Evoluci\'on Arquitect\'onica del Proyecto}
+La evoluci\'on entre el dise\~no piloto (Entregables 1--5) y la arquitectura de producci\'on actual (\texttt{Neuro\_Trash\_YL} y Entregable 7) responde a criterios de resiliencia en el borde, generalizaci\'on visual y mejora continua. La Tabla~\ref{tab:evolucion} sintetiza dicha transici\'on t\'ecnica.
+
+\begin{table}[htbp]
+\caption{Evoluci\'on Arquitect\'onica del Proyecto Neuro Trash}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{1.65cm}p{2.9cm}p{3.4cm}@{}}
+\toprule
+\textbf{Dimensi\'on} & \textbf{Fase 1 (Entregables 1--5)} & \textbf{Fase 2 (\texttt{Neuro\_Trash\_YL})} \\
+\midrule
+Nodo Edge & \texttt{ESP32-CAM} + PC auxiliar & Raspberry Pi 4/5 (ARM64 + GPIO nativo) \\
+Modelo IA & \texttt{MobileNetV3} + PCA/SVD + $k$-NN (600 img., 5 clases) & Pipeline 2 etapas: \texttt{YOLOv8n} / \texttt{YOLOv8s-World} + \texttt{YOLOv8n-cls} (2527 img.) \\
+Segmentaci\'on & Fondo liso controlado & Silueta \texttt{GrabCut} + \texttt{Canny} + difuminado gaussiano \\
+Taxonom\'ia & 5 clases en texto plano & 7 categor\'ias Arco\'iris (\texttt{CAT-*}) + compuerta incertidumbre \\
+Actuaci\'on e IoT & Simulaci\'on te\'orica + MQTT & GPIO 18 (PWM), HC-SR04 (GPIO 23/24), Gemelo Digital y MQTT JSON \\
+Aprendizaje & Est\'atico fuera de l\'inea & Bucle web HITL (\texttt{Streamlit}) + \textit{fine-tune} y etiquetas YOLO-seg \\
+\bottomrule
+\end{tabular}
+\label{tab:evolucion}
+\end{center}
+\end{table}
+
+\subsection{Arquitectura en Cuatro Capas}
+La Fig.~\ref{fig:arquitectura} ilustra el flujo completo de datos, inferencia y retroalimentaci\'on en cuatro capas acopladas:
+\begin{enumerate}
+\item \textbf{Capa de Percepci\'on:} Captura \'optica RGB ($640\times480\;\text{px}$) mediante c\'amara USB/CSI, c\'amara virtual OBS/VDO.Ninja o flujo MJPEG, complementada con un sensor ultras\'onico \texttt{HC-SR04} conectado a los pines BCM \texttt{GPIO 23} (\texttt{TRIG}) y \texttt{GPIO 24} (\texttt{ECHO}) para medir el nivel de llenado.
+\item \textbf{Capa de Inferencia en el Borde (Edge AIoT):} Ejecuta de forma local el detector de cajas delimitadoras (\texttt{fast\_hybrid} con \texttt{YOLOv8n} o \texttt{world\_hybrid} con \texttt{YOLOv8s-World} configurado con $65$ \textit{prompts} sem\'anticos de residuos), la extracci\'on de silueta AR, el clasificador especializado \texttt{YOLOv8n-cls} (\texttt{runs/residuos/weights/best.pt}), la fusi\'on experta y el estabilizador temporal multi-objeto.
+\item \textbf{Capa de Actuaci\'on, Gemelo Digital y Telemetr\'ia IoT:} El m\'odulo \texttt{RaspberryPiActuator} genera la se\~nal de modulaci\'on de ancho de pulso (PWM) en \texttt{GPIO 18} (pin f\'isico $12$) para posicionar la compuerta mec\'anica hacia el contenedor asignado, mientras \texttt{EdgeTelemetryManager} opera de forma transparente como Gemelo Digital en ausencia de hardware f\'isico y publica cargas JSON estructuradas sobre el protocolo MQTT \cite{b8} hacia paneles en Node-RED o ThingsBoard, habilitando la priorizaci\'on de rutas para veh\'iculos recolectores cuando un contenedor alcanza $80\%$ de llenado.
+\item \textbf{Capa de Aprendizaje Activo (\textit{Human-in-the-Loop}):} Los objetos cuya confianza combinada cae por debajo del umbral de incertidumbre ($\tau_u = 0.35$) se asignan a la categor\'ia de seguridad \texttt{CAT-NI} (\textit{No Identificado}, $0^\circ$ \textit{Standby}) para evitar contaminaci\'on cruzada. Desde la interfaz web \texttt{Streamlit}, el operador corrige el pol\'igono de contorno ($P_1,\dots,P_n$) y la categor\'ia real; el sistema persiste el recorte, la m\'ascara binaria, la etiqueta normalizada en formato YOLO-seg y el cat\'alogo entidad-relaci\'on (\texttt{CAT-*} $\rightarrow$ \texttt{OBJ-*} $\rightarrow$ \texttt{SMP-*}), permitiendo disparar el sobremuestreo local y el reentrenamiento de \texttt{best.pt}.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=\textwidth]{fig1_arquitectura_pipeline.png}}
+\caption{Arquitectura AIoT en cuatro capas de \texttt{Neuro\_Trash\_YL}, mostrando el desglose de etapas en el nodo de borde, las latencias medias medidas en el Test Set B y el ciclo cerrado de retroalimentaci\'on \textit{Human-in-the-Loop} (HITL).}
+\label{fig:arquitectura}
+\end{figure*}
+
+\subsection{Taxonom\'ia Arco\'iris y Mapeo Cinem\'atico}
+Para facilitar la interpretabilidad operativa en el visor de Realidad Aumentada (HUD AR) y la sincronizaci\'on cinem\'atica de la compuerta, el sistema define siete categor\'ias crom\'aticas ne\'on enumeradas en la Tabla~\ref{tab:taxonomia}.
+
+\begin{table}[htbp]
+\caption{Taxonom\'ia de Siete Categor\'ias Arco\'iris y Mapeo Cinem\'atico PWM}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}cllcc@{}}
+\toprule
+\textbf{ID} & \textbf{Categor\'ia} & \textbf{Color Ne\'on (HEX)} & \textbf{\'Angulo ($\theta$)} & \textbf{$D_{\text{PWM}}$ (\%)} \\
+\midrule
+\texttt{CAT-PL} & Pl\'astico & Rojo (\texttt{\#FF1744}) & $30^\circ$ & $4.17$ \\
+\texttt{CAT-MT} & Metal & Naranja (\texttt{\#FF9100}) & $60^\circ$ & $5.83$ \\
+\texttt{CAT-PC} & Papel/Cart\'on & Amarillo (\texttt{\#FFEA00}) & $90^\circ$ & $7.50$ \\
+\texttt{CAT-OR} & Org\'anico & Verde (\texttt{\#39FF14}) & $120^\circ$ & $9.17$ \\
+\texttt{CAT-GL} & Vidrio & Cian (\texttt{\#00F5FF}) & $150^\circ$ & $10.83$ \\
+\texttt{CAT-DG} & Desecho General & Violeta (\texttt{\#7C4DFF}) & $175^\circ$ & $12.22$ \\
+\texttt{CAT-NI} & No Identificado & Magenta (\texttt{\#FF00E5}) & $0^\circ$ (Espera) & $2.50$ \\
+\bottomrule
+\end{tabular}
+\label{tab:taxonomia}
+\end{center}
+\end{table}
+
+\section{Formulaci\'on Matem\'atica del Motor Neuro Trash}
+
+En esta secci\'on se formalizan las ecuaciones fundamentales implementadas en el c\'odigo fuente de \texttt{Neuro\_Trash\_YL} (\texttt{src/detector.py}, \texttt{src/stabilizer.py}, \texttt{src/visualizer.py} y \texttt{src/telemetry.py}), as\'i como la l\'inea base m\'etrica de la Fase~1.
+
+\subsection{L\'inea Base de Fase 1: Clasificaci\'on por Distancia sobre Embeddings}
+En los entregables iniciales, cada imagen preprocesada se proyectaba en un vector de caracter\'isticas reducido $\mathbf{v} \in \mathbb{R}^d$ (combinando histogramas, LBP y \textit{embeddings} de \texttt{MobileNetV3} proyectados mediante PCA/SVD) y se clasificaba mediante la m\'etrica de distancia Manhattan ($L_1$) dentro de un esquema $k$-NN:
+\begin{equation}
+d_{L_1}(\mathbf{u}, \mathbf{v}) = \sum_{i=1}^{d} |u_i - v_i|, \quad \hat{y} = \arg\max_{c \in \mathcal{C}} \sum_{j \in \mathcal{N}_k(\mathbf{u})} \mathbb{I}(y_j = c),
+\label{eq:l1_knn}
+\end{equation}
+donde $\mathbf{u}$ y $\mathbf{v}$ representan vectores de caracter\'isticas en $\mathbb{R}^d$, $\mathcal{N}_k(\mathbf{u})$ denota el conjunto de los $k$ vecinos m\'as cercanos y $\mathbb{I}(\cdot)$ es la funci\'on indicadora.
+
+\subsection{Localizaci\'on Espacial y Supresi\'on de No M\'aximos por IoU}
+En la arquitectura vigente de dos etapas, el detector espacial (\texttt{YOLOv8n} o \texttt{YOLOv8s-World}) genera un conjunto de cajas candidatas $\mathbf{b}_i = (x_{1,i}, y_{1,i}, x_{2,i}, y_{2,i})$ con confianza $c_{\text{det},i} \ge 0.20$, descartando clases de fondo (personas y mobiliario) y cajas menores a $18\times18\;\text{px}$. Para eliminar solapamientos redundantes de forma agn\'ostica a la clase y para asociar identidades entre fotogramas, se eval\'ua la Intersecci\'on sobre Uni\'on (\textit{Intersection over Union}, IoU):
+\begin{equation}
+\text{IoU}(\mathbf{b}_a, \mathbf{b}_b) = \frac{\max(0, x_b^{\min} - x_a^{\max}) \cdot \max(0, y_b^{\min} - y_a^{\max})}{A(\mathbf{b}_a) + A(\mathbf{b}_b) - A_{\cap}(\mathbf{b}_a, \mathbf{b}_b)},
+\label{eq:iou}
+\end{equation}
+donde $x_a^{\max} = \max(x_{1,a}, x_{1,b})$, $x_b^{\min} = \min(x_{2,a}, x_{2,b})$, $y_a^{\max} = \max(y_{1,a}, y_{1,b})$, $y_b^{\min} = \min(y_{2,a}, y_{2,b})$, $A(\mathbf{b}_a)$ y $A(\mathbf{b}_b)$ son las \'areas respectivas y $A_{\cap}$ es el \'area de intersecci\'on. Durante la supresi\'on agn\'ostica se descarta toda caja candidata con $\text{IoU} > 0.65$ respecto a una caja de mayor confianza, limitando la escena a un m\'aximo de $8$ objetos simult\'aneos para acotar la latencia. Si el detector no retorna candidatos, se activa un localizador de respaldo (\textit{Fallback ROI}) por bordes Canny y cierre morfol\'ogico restringido al intervalo de \'area $[0.035\,HW,\; 0.92\,HW]$, donde $H$ y $W$ son el alto y ancho del fotograma.
+
+\subsection{Extracci\'on de Silueta, Compacidad y Enmascarado Suave}
+Para suprimir la interferencia visual de mesas o fondos ruidosos antes de clasificar el material, \texttt{\_extract\_object\_silhouette} segmenta cada caja candidata combinando una iteraci\'on de \texttt{GrabCut} (reescalada a lado m\'aximo $160\;\text{px}$ con margen interno del $6\%$) \cite{b5} o, en su defecto, bordes \texttt{Canny} ($[35, 120]$) \cite{b6} seguidos de cierre y apertura morfol\'ogica con elemento estructurante el\'iptico $5\times5$. Posteriormente, para podar esp\'iculas delgadas conservando el n\'ucleo geom\'etrico del objeto, se calcula la transformada de distancia euclidiana $D_{L_2}(x,y)$ sobre la m\'ascara binaria $M_0$ y se aplica un umbral adaptativo de n\'ucleo:
+\begin{equation}
+d_{\text{cut}} = \max\!\left(2.0,\; 0.16 \cdot \max_{(x,y)} D_{L_2}(x,y)\right),
+\label{eq:dist_cut}
+\end{equation}
+reteniendo los p\'ixeles con $D_{L_2}(x,y) > d_{\text{cut}}$ cuando $D_{L_2}^{\max} \ge 6.0\;\text{px}$. La validez geom\'etrica del contorno resultante se verifica mediante el cociente isoperim\'etrico de compacidad:
+\begin{equation}
+C = \frac{4\pi A_c}{P_c^2} \ge 0.10,
+\label{eq:compactness}
+\end{equation}
+donde $A_c$ es el \'area y $P_c$ el per\'imetro del contorno. Los contornos v\'alidos se simplifican con el algoritmo de Douglas--Peucker \cite{b9} usando tolerancia $\varepsilon = \max(0.6,\; 0.0015\,P_c)$ para obtener una poligonal liviana de v\'ertices editables en el m\'odulo HITL.
+
+Finalmente, para alimentar al clasificador de materiales sin introducir bordes artificiales abruptos de fondo negro, se construye un recorte enmascarado con difuminado gaussiano del fondo exterior (\texttt{\_masked\_material\_crop}):
+\begin{equation}
+I_{\text{masked}}(x,y) = M(x,y)\,I(x,y) + \bigl(1 - M(x,y)\bigr)\,(G_k * I)(x,y),
+\label{eq:soft_mask}
+\end{equation}
+donde $M(x,y) \in \{0, 1\}$ es la m\'ascara binaria normalizada del objeto y $(G_k * I)$ representa la convoluci\'on del recorte ajustado $I$ con un n\'ucleo gaussiano isotr\'opico de tama\~no $k = 31$ si $\min(h_c, w_c) \ge 48$ (o $k = 11$ en caso contrario).
+
+\subsection{Clasificaci\'on Profunda de Material y Entrenamiento}
+El recorte $I_{\text{masked}}$ se redimensiona a $224\times224\;\text{px}$ e ingresa a la red convolucional ligera \texttt{YOLOv8n-cls} entrenada sobre el conjunto TrashNet \cite{b10} ampliado con capturas locales. Dado el vector de \textit{logits} $\mathbf{z} = (z_1, \dots, z_K)$ para las $K$ clases entrenables, la probabilidad posterior de cada material $p_k$ se obtiene mediante la funci\'on \textit{softmax} y se optimiza minimizando la p\'erdida de entrop\'ia cruzada categ\'orica:
+\begin{equation}
+p_k = \frac{\exp(z_k)}{\sum_{j=1}^{K} \exp(z_j)}, \qquad \mathcal{L}_{\text{CE}} = -\sum_{k=1}^{K} y_k \log(p_k),
+\label{eq:softmax_ce}
+\end{equation}
+con confianza de clasificaci\'on $c_{\text{cls}} = \max_k p_k$ y clase predicha $\hat{k} = \arg\max_k p_k$. Para contrarrestar el desbalance entre el repositorio p\'ublico y las capturas de la c\'amara real en el bucle HITL, el m\'odulo \texttt{dividir\_dataset.py} aplica particionamiento $80/20$ y sobremuestreo c\'iclico de las muestras locales de entrenamiento hasta un objetivo de $N_{\text{target}} = 80$ im\'agenes por clase.
+
+\subsection{Fusi\'on Experta de Confianza y Compuerta de Incertidumbre}
+Debido a que el detector sem\'antico reconoce clases ausentes en TrashNet (como residuos org\'anicos y bater\'ias) mientras que el clasificador profundo discrimina con precisi\'on la textura superficial del material, el m\'odulo \texttt{\_fuse\_predictions} implementa una regla de fusi\'on experta por casos definida en \eqref{eq:fusion}:
+{\footnotesize
+\begin{equation}
+c_{\text{fused}} =
+\begin{cases}
+\min\!\bigl(0.99,\max(1.15c_{\text{det}},0.70c_{\text{det}}+0.30c_{\text{cls}})\bigr), & \mathcal{R}_{\text{org}} \\
+\min\!\bigl(0.99,0.45c_{\text{det}}+0.55c_{\text{cls}}+0.12\bigr), & \mathcal{R}_{\text{acuerdo}} \\
+\max\!\bigl(c_{\text{det}},\min(0.94,0.85c_{\text{cls}}+p_{\text{plastic}})\bigr), & \mathcal{R}_{\text{PET}} \\
+0.75c_{\text{cls}}+0.25\max(c_{\text{det}},0.40), & c_{\text{cls}}\ge 0.68 \\
+\max(0.85c_{\text{cls}},c_{\text{det}}), & \text{otro caso,}
+\end{cases}
+\label{eq:fusion}
+\end{equation}
+}
+donde $\mathcal{R}_{\text{org}}$ activa la preservaci\'on sem\'antica de residuos org\'anicos ($c_{\text{det}} \ge 0.22$), $\mathcal{R}_{\text{acuerdo}}$ otorga una bonificaci\'on de consenso cuando ambos modelos coinciden en la categor\'ia, y $\mathcal{R}_{\text{PET}}$ desambigua botellas pl\'asticas transparentes mal clasificadas por brillo como vidrio cuando $c_{\text{det}} \ge 0.28$ o $p_{\text{plastic}} \ge 0.12$. Inspirado en el muestreo por incertidumbre del aprendizaje activo \cite{b7}, el sistema aplica la compuerta de decisi\'on:
+\begin{equation}
+\hat{y}_{\text{final}} =
+\begin{cases}
+\text{No Identificado (\texttt{CAT-NI})}, & \text{si } c_{\text{fused}} < \tau_u, \\
+\hat{y}_{\text{fused}}, & \text{si } c_{\text{fused}} \ge \tau_u,
+\end{cases}
+\label{eq:uncertainty_gate}
+\end{equation}
+con umbral operativo por defecto $\tau_u = 0.35$, evitando el accionamiento err\'oneo de la compuerta ante evidencia ambigua.
+
+\subsection{Estabilizaci\'on Temporal Multi-Objeto y Contraste AR}
+En flujo de video continuo, \texttt{ObjectStabilizer} asocia detecciones consecutivas mediante \eqref{eq:iou} con umbral $\text{IoU} \ge 0.30$ y tolerancia de $4$ fotogramas perdidos. Para eliminar la vibraci\'on espacial del recuadro se aplica un filtro de media m\'ovil exponencial (EMA) con factor $\alpha = 0.65$:
+\begin{equation}
+\mathbf{b}_t = \alpha\,\mathbf{b}_t^{\text{raw}} + (1 - \alpha)\,\mathbf{b}_{t-1}.
+\label{eq:ema}
+\end{equation}
+La categor\'ia estable $\hat{y}_{\text{est}}$ y la confianza promedio $\bar{c}_t$ se calculan sobre una ventana deslizante de $W = 5$ fotogramas:
+\begin{equation}
+\hat{y}_{\text{est}} = \arg\max_{c \in \mathcal{C}} \sum_{i=t-W+1}^{t} \mathbb{I}(\hat{y}_i = c), \qquad \bar{c}_t = \frac{1}{|W_t|} \sum_{i \in W_t} c_i.
+\label{eq:voting}
+\end{equation}
+Para garantizar legibilidad en el renderizado ne\'on AR (\texttt{src/visualizer.py}), la selecci\'on autom\'atica de texto oscuro o claro sobre el color de fondo $(R, G, B)$ emplea la luminancia perceptual est\'andar ITU-R BT.601 \cite{b11}:
+\begin{equation}
+L = \frac{0.299\,R + 0.587\,G + 0.114\,B}{255},
+\label{eq:luminance}
+\end{equation}
+asignando tipograf\'ia oscura cuando $L > 0.58$ y blanca en caso contrario.
+
+\subsection{Actuaci\'on PWM, Nivel de Llenado y Modelo de Latencia SLA}
+El servomotor de la compuerta en \texttt{GPIO 18} opera con pulsos de $0.5\;\text{ms}$ a $2.5\;\text{ms}$ ($50\;\text{Hz}$). El ciclo de trabajo $D_{\text{PWM}}$ en funci\'on del \'angulo acotado $\theta \in [0^\circ, 180^\circ]$ se calcula como:
+\begin{equation}
+D_{\text{PWM}}(\theta) = 2.5 + \left(\frac{\theta}{180.0}\right) \times 10.0 \quad [\%].
+\label{eq:pwm}
+\end{equation}
+El nivel de llenado $F_c$ de cada contenedor de profundidad $H_{\text{bin}}$ se modela a partir del tiempo de vuelo $\Delta t_{\text{echo}}$ del sensor ultras\'onico \texttt{HC-SR04} (con velocidad del sonido $v_s \approx 343\;\text{m/s}$) y dispara una alerta log\'istica MQTT cuando $F_c \ge 80\%$:
+\begin{equation}
+d_{\text{obj}} = \frac{v_s \cdot \Delta t_{\text{echo}}}{2}, \qquad F_c = \text{clip}\!\left(100\!\left(1 - \frac{d_{\text{obj}}}{H_{\text{bin}}}\right), 0, 100\right).
+\label{eq:ultrasonic}
+\end{equation}
+En modo Gemelo Digital sin sensor f\'isico conectado, \texttt{EdgeTelemetryManager} actualiza el llenado mediante incremento volum\'etrico discreto ($+0.25\%$ por residuo segregado).
+
+Finalmente, el tiempo de reacci\'on total extremo a extremo $T_{\text{E2E}}$ y la tasa efectiva de procesamiento ($\text{FPS}$) deben satisfacer el acuerdo de nivel de servicio (SLA) de tiempo real:
+\begin{equation}
+T_{\text{E2E}} = t_{\text{det}} + t_{\text{sil}} + t_{\text{cls}} + t_{\text{post}} \le T_{\text{SLA}} = 180.0\;\text{ms}, \quad \text{FPS} = \frac{1000}{\overline{T}_{\text{E2E}}},
+\label{eq:latency_sla}
+\end{equation}
+donde $t_{\text{det}}$ corresponde a la localizaci\'on YOLO/NMS/\textit{fallback}, $t_{\text{sil}}$ a la extracci\'on de silueta y recorte difuminado, $t_{\text{cls}}$ a la inferencia de \texttt{YOLOv8n-cls} y $t_{\text{post}}$ a la fusi\'on experta, el estabilizador IoU, la generaci\'on de la orden PWM y la serializaci\'on del mensaje MQTT JSON.
+
+\subsection{M\'etricas de Evaluaci\'on de Clasificaci\'on}
+El desempe\~no predictivo por material $c \in \{1,\dots,K\}$ se eval\'ua mediante Precisi\'on ($P_c$), Sensibilidad o \textit{Recall} ($R_c$), puntaje $F_{1,c}$, Exactitud Top-1 y Macro-$F_1$:
+\begin{equation}
+P_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FP}_c}, \quad R_c = \frac{\text{TP}_c}{\text{TP}_c + \text{FN}_c}, \quad F_{1,c} = \frac{2 P_c R_c}{P_c + R_c},
+\label{eq:prf1}
+\end{equation}
+\begin{equation}
+\text{Acc}_{\text{Top-1}} = \frac{1}{N}\sum_{c=1}^{K} \text{TP}_c, \qquad \text{Macro-}F_1 = \frac{1}{K}\sum_{c=1}^{K} F_{1,c}.
+\label{eq:acc_macro}
+\end{equation}
+
+\section{Metodolog\'ia Experimental y Conjuntos de Prueba}
+
+\subsection{Entorno de Ejecuci\'on e Instrumentaci\'on}
+Todas las pruebas se ejecutaron de manera reproducible mediante el script instrumentado \texttt{benchmark\_neuro\_trash.py} sobre una estaci\'on de trabajo con procesador \textbf{AMD Ryzen 7 7700} ($8$ n\'ucleos f\'isicos / $16$ hilos l\'ogicos, $8$ hilos asignados a PyTorch), $31.1\;\text{GB}$ de memoria RAM, Windows 10, Python 3.11.9, PyTorch 2.14.1+cpu (inferencia estrictamente en CPU sin aceleraci\'on GPU, replicando la restricci\'on de c\'omputo CPU-only del borde) y Ultralytics 8.4.177. Todos los tiempos se registraron con el reloj monot\'onico de alta resoluci\'on \texttt{time.perf\_counter()} tras un ciclo de calentamiento (\textit{warm-up}) de $10$ inferencias en clasificaci\'on directa y $5$ inferencias por motor h\'ibrido para eliminar latencias de inicializaci\'on en fr\'io.
+
+\subsection{Dise\~no de los Tres Conjuntos de Prueba}
+Para medir con rigor tanto la exactitud de materiales como el tiempo de reacci\'on en milisegundos bajo condiciones controladas y reales, se definieron tres conjuntos de prueba (\textit{Test Sets}):
+\begin{itemize}
+\item \textbf{Test Set A (Validaci\'on completa del clasificador, $N = 537$):} Totalidad del subconjunto de validaci\'on \texttt{dataset\_yolo/val} ($20\%$ estratificado de TrashNet: $81$ cart\'on, $101$ vidrio, $93$ metal, $136$ papel, $96$ pl\'astico y $30$ desecho general). Eval\'ua directamente \texttt{YOLOv8n-cls} (\texttt{best.pt}, \texttt{imgsz=224}) en exactitud, matriz de confusi\'on y tiempo de reacci\'on puro por material.
+\item \textbf{Test Set B (Benchmark extremo a extremo estratificado, $N = 180$):} Muestra aleatoria reproducible (\texttt{seed=42}) de exactamente $30$ im\'agenes por cada una de las $6$ clases ($180$ im\'agenes $\times 2$ motores $= 360$ ciclos completos). Mide el tiempo de reacci\'on desglosado en las cuatro etapas de \eqref{eq:latency_sla} ($t_{\text{det}}$, $t_{\text{sil}}$, $t_{\text{cls}}$, $t_{\text{post}}$), la media, desviaci\'on est\'andar ($\sigma$), mediana (P50), percentil 95 (P95), tasa de uso del \textit{Fallback ROI} y cumplimiento del SLA ($\le 180\;\text{ms}$) comparando \texttt{fast\_hybrid} frente a \texttt{world\_hybrid}.
+\item \textbf{Test Set C (Escenas de laboratorio no controladas, $N = 50$ corridas):} Eval\'ua las $5$ im\'agenes heterog\'eneas de \texttt{dataset/img\_test} (resoluciones desde $508\times339\;\text{px}$ hasta $1602\times1602\;\text{px}$, incluyendo una botella PET sostenida frente a un rostro humano en \texttt{captura\_1.jpg}, una caja de cart\'on, una lata met\'alica abierta y una botella PET contra cielo brillante) repetidas $10$ veces por imagen con el estabilizador IoU activo.
+\end{itemize}
+
+\section{Resultados Experimentales}
+
+\subsection{Convergencia y Desempe\~no en el Test Set A ($N = 537$)}
+El modelo \texttt{YOLOv8n-cls} fue entrenado durante $30$ \'epocas sobre $2068$ im\'agenes de entrenamiento (\texttt{batch=32}, \texttt{imgsz=224}, aumento HSV y \textit{RandAugment}). Como muestra la Fig.~\ref{fig:entrenamiento}(a), la p\'erdida de entrenamiento descendi\'o de $1.459$ a $0.043$ y la p\'erdida de validaci\'on convergi\'o a $0.264$ en la \'epoca $24$, alcanzando un desempe\~no final en el Test Set A de \textbf{$92.74\%$ de exactitud Top-1}, \textbf{$100.00\%$ Top-5}, \textbf{$91.07\%$ de Macro-$F_1$} y \textbf{$92.75\%$ de $F_1$ ponderado}.
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=\textwidth]{fig2_entrenamiento_confusion.png}}
+\caption{(a) Evoluci\'on de la entrop\'ia cruzada de entrenamiento/validaci\'on y exactitud Top-1 durante las $30$ \'epocas de \texttt{YOLOv8n-cls}. (b) Matriz de confusi\'on normalizada sobre el Test Set A ($N = 537$), indicando tasa de acierto porcentual y conteo absoluto.}
+\label{fig:entrenamiento}
+\end{figure*}
+
+La Tabla~\ref{tab:test_set_a} detalla las m\'etricas predictivas y el tiempo de reacci\'on directo en milisegundos para cada material. El clasificador responde en una media global de \textbf{$4.86 \pm 0.52\;\text{ms}$} (P95 $= 5.64\;\text{ms}$, equivalente a $205.8\;\text{FPS}$), demostrando una latencia homog\'enea entre materiales ($4.75\;\text{ms}$ en vidrio hasta $5.14\;\text{ms}$ en pl\'astico). En la matriz de confusi\'on de la Fig.~\ref{fig:entrenamiento}(b), las clases valorizables principales superan el $91\%$ de $F_1$ (\textit{Papel} $94.62\%$, \textit{Cart\'on} $94.87\%$, \textit{Metal} $93.68\%$, \textit{Vidrio} $92.78\%$ y \textit{Pl\'astico} $91.75\%$), mientras que \textit{Desecho General} (\texttt{trash}, soporte $30$) obtiene $78.69\%$ debido a su heterogeneidad visual. Los errores residuales m\'as frecuentes ocurren entre pares f\'isicamente afines: vidrio frente a pl\'astico ($6$ casos) y cart\'on frente a papel ($6$ casos, fusionados en la categor\'ia \texttt{CAT-PC} en la estaci\'on final).
+
+\begin{table}[htbp]
+\caption{Test Set A ($N = 537$): M\'etricas y Tiempo de Reacci\'on de YOLOv8n-cls por Material}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Material}} & \multirow{2}{*}{\textbf{Sop.}} & \multirow{2}{*}{\textbf{Prec.}} & \multirow{2}{*}{\textbf{Rec.}} & \multirow{2}{*}{\textbf{$F_1$}} & \multicolumn{3}{c}{\textbf{Latencia (ms)}} \\
+\cmidrule(l){6-8}
+ & & & & & \textbf{Media$\pm\sigma$} & \textbf{P50} & \textbf{P95} \\
+\midrule
+Cart\'on & 81 & 0.987 & 0.914 & 0.949 & $4.77 \pm 0.32$ & 4.72 & 5.38 \\
+Vidrio & 101 & 0.968 & 0.891 & 0.928 & $4.75 \pm 0.37$ & 4.67 & 5.41 \\
+Metal & 93 & 0.918 & 0.957 & 0.937 & $4.84 \pm 0.40$ & 4.80 & 5.51 \\
+Papel & 136 & 0.923 & 0.971 & 0.946 & $4.81 \pm 0.41$ & 4.75 & 5.42 \\
+Pl\'astico & 96 & 0.908 & 0.927 & 0.918 & $5.14 \pm 0.89$ & 4.97 & 6.39 \\
+General & 30 & 0.774 & 0.800 & 0.787 & $4.85 \pm 0.36$ & 4.79 & 5.46 \\
+\midrule
+\textbf{Global} & \textbf{537} & \textbf{0.913} & \textbf{0.910} & \textbf{0.911} & $\mathbf{4.86 \pm 0.52}$ & \textbf{4.75} & \textbf{5.64} \\
+\bottomrule
+\multicolumn{8}{@{}l}{\footnotesize Exactitud Top-1 $= 92.74\%$; Top-5 $= 100.00\%$; $F_1$ ponderado $= 92.75\%$.}
+\end{tabular}
+\label{tab:test_set_a}
+\end{center}
+\end{table}
+
+\subsection{Tiempo de Reacci\'on Extremo a Extremo en el Test Set B ($N = 180$)}
+La Tabla~\ref{tab:test_set_b} y la Fig.~\ref{fig:latencia_material} presentan el desglose completo en milisegundos del \textit{pipeline} de dos etapas sobre las $180$ muestras estratificadas ($30$ por material) en ambos motores de \texttt{Neuro\_Trash\_YL}.
+
+\begin{table*}[t]
+\caption{Test Set B ($N = 180$, $30$/clase): Tiempo de Reacci\'on Desglosado en Milisegundos por Etapa y por Material}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\textbf{Motor} & \textbf{Material} & \textbf{$t_{\text{det}}$ (ms)} & \textbf{$t_{\text{sil}}$ (ms)} & \textbf{$t_{\text{cls}}$ (ms)} & \textbf{$t_{\text{post}}$ (ms)} & \textbf{$T_{\text{E2E}}$ Media$\pm\sigma$ (ms)} & \textbf{P95 (ms)} & \textbf{Fallback (\%)} & \textbf{SLA $\le 180$} \\
+\midrule
+\multirow{7}{*}{\textbf{\texttt{fast\_hybrid}}}
+ & Cart\'on & 24.03 & 24.40 & 4.24 & 0.08 & $52.76 \pm 26.80$ & 69.71 & 76.7 & 100.0\% \\
+ & Vidrio & 20.37 & 31.33 & 4.70 & 0.08 & $56.49 \pm 20.34$ & 95.51 & 30.0 & 100.0\% \\
+ & Metal & 20.97 & 30.31 & 4.76 & 0.08 & $56.13 \pm 13.10$ & 76.11 & 20.0 & 100.0\% \\
+ & Papel & 21.23 & 35.00 & 6.38 & 0.09 & $62.71 \pm 25.58$ & 110.62 & 50.0 & 100.0\% \\
+ & Pl\'astico & 21.23 & 36.60 & 4.59 & 0.08 & $62.50 \pm 20.53$ & 104.43 & 33.3 & 100.0\% \\
+ & General & 21.16 & 34.38 & 4.36 & 0.08 & $59.98 \pm 20.15$ & 103.54 & 36.7 & 100.0\% \\
+ \cmidrule(l){2-10}
+ & \textbf{Global (17.12 FPS)} & \textbf{21.50} & \textbf{32.00} & \textbf{4.84} & \textbf{0.08} & $\mathbf{58.43 \pm 21.55}$ & \textbf{100.44} & \textbf{41.1} & \textbf{100.0\%} \\
+\midrule
+\multirow{7}{*}{\textbf{\texttt{world\_hybrid}}}
+ & Cart\'on & 55.24 & 27.40 & 4.43 & 0.08 & $87.15 \pm 20.35$ & 126.08 & 66.7 & 100.0\% \\
+ & Vidrio & 57.54 & 31.02 & 4.87 & 0.08 & $93.52 \pm 17.04$ & 123.22 & 20.0 & 100.0\% \\
+ & Metal & 57.80 & 30.34 & 4.77 & 0.08 & $93.00 \pm 17.25$ & 119.29 & 56.7 & 100.0\% \\
+ & Papel & 58.83 & 34.44 & 5.86 & 0.09 & $99.21 \pm 21.89$ & 140.86 & 46.7 & 100.0\% \\
+ & Pl\'astico & 59.22 & 36.63 & 4.54 & 0.09 & $100.47 \pm 24.07$ & 144.28 & 30.0 & 100.0\% \\
+ & General & 56.97 & 31.99 & 4.66 & 0.09 & $93.70 \pm 16.32$ & 128.66 & 36.7 & 100.0\% \\
+ \cmidrule(l){2-10}
+ & \textbf{Global (10.58 FPS)} & \textbf{57.60} & \textbf{31.97} & \textbf{4.85} & \textbf{0.09} & $\mathbf{94.51 \pm 19.91}$ & \textbf{134.66} & \textbf{42.8} & \textbf{100.0\%} \\
+\bottomrule
+\end{tabular}
+\label{tab:test_set_b}
+\end{center}
+\end{table*}
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=\textwidth]{fig3_latencia_por_material.png}}
+\caption{Resultados de latencia en el Test Set B ($N = 180$, $30$/material): (a) Desglose medio por etapa comparando \texttt{fast\_hybrid} (barra izquierda) y \texttt{world\_hybrid} (barra derecha) frente al l\'imite SLA de $180\;\text{ms}$; (b) Distribuci\'on por cuartiles y percentil 95 (P95) de la latencia total extremo a extremo por material.}
+\label{fig:latencia_material}
+\end{figure*}
+
+Los resultados arrojan cuatro hallazgos cuantitativos determinantes:
+\begin{enumerate}
+\item \textbf{Cumplimiento total del SLA de tiempo real:} Ambos motores satisficieron el umbral $T_{\text{E2E}} \le 180\;\text{ms}$ en el \textbf{$100.0\%$ de las $360$ pruebas} (m\'aximo observado: $178.84\;\text{ms}$ en \texttt{fast\_hybrid} y $176.19\;\text{ms}$ en \texttt{world\_hybrid}).
+\item \textbf{Diferencial de velocidad entre detectores:} El motor \texttt{fast\_hybrid} opera en una media de \textbf{$58.43\;\text{ms}$} ($17.12\;\text{FPS}$, P95 $= 100.44\;\text{ms}$), resultando $1.62\times$ m\'as r\'apido que \texttt{world\_hybrid} ($94.51\;\text{ms}$, $10.58\;\text{FPS}$, P95 $= 134.66\;\text{ms}$). La diferencia se concentra exclusivamente en la Etapa 1 ($21.50\;\text{ms}$ vs. $57.60\;\text{ms}$), debido al costo de proyecci\'on texto-visi\'on de los $65$ \textit{prompts} de \texttt{YOLOv8s-World}.
+\item \textbf{Cuello de botella en segmentaci\'on de silueta:} En \texttt{fast\_hybrid}, la extracci\'on de silueta (\texttt{GrabCut} + \texttt{Canny} + $D_{L_2}$) consume $32.00\;\text{ms}$, lo que representa el \textbf{$54.8\%$} de la latencia total, superando tanto a la detecci\'on YOLO ($36.8\%$) como a la clasificaci\'on de material ($8.3\%$). En contraste, la fusi\'on experta, el estabilizador IoU, el c\'alculo PWM y la serializaci\'on MQTT JSON toman apenas \textbf{$0.08$--$0.09\;\text{ms}$} ($< 0.15\%$ del presupuesto temporal).
+\item \textbf{Sensibilidad por material:} \textit{Pl\'astico} ($62.50\;\text{ms}$ / $100.47\;\text{ms}$) y \textit{Papel} ($62.71\;\text{ms}$ / $99.21\;\text{ms}$) presentan la mayor latencia de silueta ($35$--$36.6\;\text{ms}$) porque sus bordes especulares o arrugados exigen m\'as iteraciones internas en \texttt{GrabCut} y mayor densidad de contornos, mientras que \textit{Cart\'on} registra los menores tiempos medios ($52.76\;\text{ms}$ / $87.15\;\text{ms}$).
+\end{enumerate}
+
+\subsection{An\'alisis de Escenas Reales en el Test Set C ($N = 50$ Corridas)}
+La Tabla~\ref{tab:test_set_c} y la Fig.~\ref{fig:escenas_reales} resumen el comportamiento del sistema con estabilizador temporal sobre las cinco escenas reales de laboratorio (\texttt{dataset/img\_test}).
+
+\begin{table}[htbp]
+\caption{Test Set C ($5$ Escenas $\times 10$ Repeticiones): Clasificaci\'on y Latencia}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Escena (Resoluci\'on)} & \textbf{Motor} & \textbf{Predicci\'on} & \textbf{Conf.} & \textbf{$T_{\text{E2E}}$ (ms)} \\
+\midrule
+\texttt{captura\_1.jpg} & \texttt{fast} & Pl\'astico ($30^\circ$) & 97.1\% & $71.14 \pm 5.55$ \\
+($640\times480$, PET+persona) & \texttt{world} & Pl\'astico ($30^\circ$) & 88.3\% & $103.95 \pm 7.99$ \\
+\midrule
+\texttt{prueba.jpeg} & \texttt{fast} & Papel/Cart\'on ($90^\circ$) & 84.9\% & $102.53 \pm 2.96$ \\
+($1602\times1602$, caja cart\'on) & \texttt{world} & Papel/Cart\'on ($90^\circ$) & 85.0\% & $140.30 \pm 7.18$ \\
+\midrule
+\texttt{prueba.jpg} & \texttt{fast} & Pl\'astico ($30^\circ$) & 56.5\% & $49.78 \pm 2.78$ \\
+($508\times339$, botella PET) & \texttt{world} & Pl\'astico ($30^\circ$) & 69.2\% & $88.41 \pm 3.97$ \\
+\midrule
+\texttt{prueba1.jpg} & \texttt{fast} & Vidrio ($150^\circ$)$^{\mathrm{a}}$ & 76.9\% & $84.38 \pm 5.06$ \\
+($408\times612$, lata abierta) & \texttt{world} & Metal ($60^\circ$) & 86.8\% & $126.27 \pm 3.92$ \\
+\midrule
+\texttt{prueba2.jpg} & \texttt{fast} & Metal ($60^\circ$)$^{\mathrm{a}}$ & 72.4\% & $60.73 \pm 2.58$ \\
+($509\times339$, PET/cielo) & \texttt{world} & Metal ($60^\circ$)$^{\mathrm{a}}$ & 85.0\% & $90.15 \pm 3.47$ \\
+\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize $^{\mathrm{a}}$Error de clasificaci\'on por reflejo especular o ausencia de clase en COCO.}
+\end{tabular}
+\label{tab:test_set_c}
+\end{center}
+\end{table}
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=\textwidth]{fig4_escenas_reales_latencia.png}}
+\caption{(a) Tiempo de reacci\'on medio ($\pm 1\sigma$) en las cinco escenas de laboratorio del Test Set C ($10$ repeticiones por imagen). (b) Comparativa global de latencia media y percentil 95 entre clasificaci\'on directa (\texttt{YOLOv8n-cls}) y los dos motores h\'ibridos extremo a extremo.}
+\label{fig:escenas_reales}
+\end{figure*}
+
+En el caso cr\'itico \texttt{captura\_1.jpg} (donde la versi\'on preliminar de imagen completa erraba clasificando la botella PET frente a un operador como \texttt{glass} al $86\%$), la arquitectura actual filtr\'o por completo a la persona mediante \texttt{IGNORED\_DETECTOR\_CLASSES} y clasific\'o correctamente \textbf{Pl\'astico} ($30^\circ$ PWM) con $97.1\%$ de confianza en $71.14\;\text{ms}$ (\texttt{fast\_hybrid}) y $88.3\%$ en $103.95\;\text{ms}$ (\texttt{world\_hybrid}). Asimismo, en \texttt{prueba1.jpg} (lata met\'alica abierta), el vocabulario abierto de \texttt{world\_hybrid} corrigi\'o el fallo de \texttt{fast\_hybrid} (que confundi\'o la lata con vidrio) al reconocer el \textit{prompt} met\'alico con $86.8\%$ de confianza ($60^\circ$ PWM, $126.27\;\text{ms}$). Aun en la imagen de ultra-alta resoluci\'on \texttt{prueba.jpeg} ($1602\times1602\;\text{px}$), ambos motores permanecieron por debajo del SLA ($102.53\;\text{ms}$ y $140.30\;\text{ms}$).
+
+\section{Discusi\'on Cr\'itica y Trabajo Futuro}
+
+Un hallazgo cient\'ifico de alto valor emergi\'o al contrastar la exactitud del clasificador directo en el Test Set A ($92.74\%$) frente a la exactitud del \textit{pipeline} completo de dos etapas sobre el Test Set B ($54.44\%$ en \texttt{fast\_hybrid} y $45.00\%$ en \texttt{world\_hybrid}), con una tasa de activaci\'on del \textit{Fallback ROI} superior al $41\%$ ($76.7\%$ en cart\'on y $50.0\%$ en papel). Este fen\'omeno obedece a una \textbf{deriva de dominio estructural} (\textit{domain shift}) con dos causas t\'ecnicas bien identificadas:
+\begin{enumerate}
+\item Las im\'agenes de TrashNet ya son recortes centrados sobre fondo blanco uniforme sin contexto de escena, donde los detectores preentrenados (COCO / YOLO-World) no reconocen hojas planas de papel, fragmentos de cart\'on ni basura amorfa, generando cajas parciales o forzando el \textit{fallback}.
+\item Al aplicar \texttt{GrabCut} + difuminado sobre objetos blancos o transparentes apoyados en fondo blanco (como vidrio y papel), el algoritmo recorta regiones transl\'ucidas del propio objeto, alterando la distribuci\'on de textura esperada por \texttt{YOLOv8n-cls} (que fue entrenado con las im\'agenes completas de TrashNet sin difuminado exterior).
+\end{enumerate}
+
+De manera an\'aloga, en \texttt{prueba2.jpg} (Test Set C), la refracci\'on intensa del cielo nublado a trav\'es de una botella PET gener\'o brillos met\'alicos que indujeron una clasificaci\'on err\'onea hacia \textit{Metal} en ambos motores. Estos resultados validan dos decisiones de ingenier\'ia clave para la siguiente iteraci\'on de \texttt{Neuro\_Trash\_YL}:
+\begin{itemize}
+\item \textbf{Entrenamiento de un segmentador nativo \texttt{YOLOv8n-seg}:} Aprovechando las etiquetas poligonales acumuladas autom\'aticamente por el m\'odulo HITL en \texttt{dataset\_objetos/}, un modelo de una sola etapa reemplazar\'a simult\'aneamente a la detecci\'on gen\'erica y a \texttt{GrabCut}, eliminando los $32.00\;\text{ms}$ de sobrecarga de silueta y reduciendo la latencia proyectada por debajo de $30\;\text{ms}$ en PC y $80\;\text{ms}$ en Raspberry Pi 5 mediante exportaci\'on a formatos \texttt{ONNX} o \texttt{NCNN}.
+\item \textbf{Coherencia de dominio en \textit{fine-tuning}:} Reentrenar \texttt{YOLOv8n-cls} incorporando recortes enmascarados capturados en la iluminaci\'on controlada de la tolva f\'isica y a\~nadir sensores complementarios (inductivo para metal y celda de carga para peso), cerrando las brechas \'opticas de materiales transparentes o metalizados.
+\end{itemize}
+
+\section{Conclusiones}
+Este art\'iculo present\'o la arquitectura, el sustento matem\'atico y la evaluaci\'on emp\'irica de \texttt{Neuro\_Trash\_YL}, un sistema AIoT de segregaci\'on aut\'onoma de residuos en el borde que articula visi\'on computacional en dos etapas, extracci\'on geom\'etrica de siluetas, actuaci\'on cinem\'atica PWM, telemetr\'ia MQTT y aprendizaje activo \textit{Human-in-the-Loop}.
+
+Los experimentos reproducibles demuestran que el clasificador \texttt{YOLOv8n-cls} logra $92.74\%$ de exactitud Top-1 ($91.07\%$ Macro-$F_1$) con un tiempo de reacci\'on medio de $4.86\;\text{ms}$ sobre seis materiales. Al integrar el \textit{pipeline} completo de detecci\'on, silueta, fusi\'on experta y telemetr\'ia IoT, el modo \texttt{fast\_hybrid} responde en $58.43\;\text{ms}$ ($17.12\;\text{FPS}$) y \texttt{world\_hybrid} en $94.51\;\text{ms}$ ($10.58\;\text{FPS}$), alcanzando un cumplimiento del $100\%$ respecto al acuerdo de nivel de servicio de $180\;\text{ms}$ en los $360$ ciclos evaluados y en las $50$ corridas de laboratorio. Asimismo, el desglose temporal identific\'o que la segmentaci\'on cl\'asica con \texttt{GrabCut} absorbe m\'as de la mitad del tiempo de c\'omputo en \texttt{fast\_hybrid} ($32.00\;\text{ms}$), trazando una ruta clara hacia la consolidaci\'on en un modelo nativo \texttt{YOLOv8n-seg} cuantizado para despliegue masivo en Raspberry Pi 5.
+
+\section*{Agradecimiento}
+Los autores agradecen al profesor Adri\'an Hern\'andez Salas y a la Facultad de Ingenier\'ia de la Universidad Latinoamericana de Ciencia y Tecnolog\'ia (ULACIT) por la gu\'ia metodol\'ogica y el espacio acad\'emico brindado durante el desarrollo del proyecto en el curso 87-0051 / 16-0700.
+
+\begin{thebibliography}{00}
+\bibitem{b1} N. Thillaiarasu, S. L. Tripathi, and V. Dhinakaran, \textit{Artificial Intelligence for Internet of Things: Design Principle, Modernization, and Techniques}, 1st ed. Boca Raton, FL, USA: CRC Press, 2022.
+\bibitem{b2} A. Howard et al., ``Searching for MobileNetV3,'' in \textit{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, Seoul, South Korea, Oct. 2019, pp. 1314--1324.
+\bibitem{b3} G. Jocher, A. Chaurasia, and J. Qiu, ``Ultralytics YOLOv8,'' Ultralytics, 2023. [Online]. Available: https://github.com/ultralytics/ultralytics
+\bibitem{b4} T. Cheng, L. Song, Y. Ge, W. Liu, X. Wang, and Y. Shan, ``YOLO-World: Real-time open-vocabulary object detection,'' in \textit{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, Seattle, WA, USA, Jun. 2024, pp. 16901--16911.
+\bibitem{b5} C. Rother, V. Kolmogorov, and A. Blake, ``GrabCut: Interactive foreground extraction using iterated graph cuts,'' \textit{ACM Trans. Graph.}, vol. 23, no. 3, pp. 309--314, Aug. 2004.
+\bibitem{b6} J. Canny, ``A computational approach to edge detection,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. PAMI-8, no. 6, pp. 679--698, Nov. 1986.
+\bibitem{b7} B. Settles, ``Active learning literature survey,'' Dept. Comput. Sci., Univ. Wisconsin-Madison, Madison, WI, USA, Tech. Rep. 1648, Jan. 2009.
+\bibitem{b8} A. Banks, E. Briggs, K. Borgendale, and R. Gupta, ``MQTT Version 5.0,'' OASIS Standard, Mar. 2019.
+\bibitem{b9} D. H. Douglas and T. K. Peucker, ``Algorithms for the reduction of the number of points required to represent a digitized line or its caricature,'' \textit{Cartographica}, vol. 10, no. 2, pp. 112--122, Dec. 1973.
+\bibitem{b10} M. Yang and G. Thung, ``Classification of trash for recyclability status,'' CS229 Project Report, Stanford Univ., Stanford, CA, USA, 2016.
+\bibitem{b11} International Telecommunication Union, ``Studio encoding parameters of digital television for standard 4:3 and wide-screen 16:9 aspect ratios,'' Recommendation ITU-R BT.601-7, Mar. 2011.
+\bibitem{b12} L. A. Husein, I. Alsyouf, E. Mushtaha, and A. Alzghoul, ``Towards high-performance buildings using IoT and AI technologies: A comprehensive review,'' in \textit{Proc. Int. Conf. Ind. Eng. Oper. Manag.}, 2022, pp. 1166--1183.
+\end{thebibliography}
+
+\end{document}
