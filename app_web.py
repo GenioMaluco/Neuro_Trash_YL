@@ -540,15 +540,18 @@ elif source_type == SOURCE_PHONE:
             ]
         )
 
+        in_docker = Path("/.dockerenv").exists() or os.name != "nt"
+
         with phone_method[0]:
             st.markdown(
-                "Ingresa el vínculo HTTP/MJPEG o RTSP que te da la app de tu teléfono "
-                "(por ejemplo, **IP Webcam** en Android: `http://192.168.1.50:8080/video` o **DroidCam**):"
+                "Ingresa el vínculo HTTP/MJPEG o RTSP de tu teléfono (**IP Webcam**: `http://192.168.100.X:8080/video`) "
+                "o del puente local de OBS (`http://172.26.128.1:8090/video`):"
             )
+            default_stream = "http://172.26.128.1:8090/video" if in_docker else "http://192.168.1.100:8080/video"
             stream_url = st.text_input(
-                "Vínculo del stream del teléfono:",
-                value="http://192.168.1.100:8080/video",
-                placeholder="http://192.168.1.100:8080/video",
+                "Vínculo del stream del teléfono o puente OBS:",
+                value=default_stream,
+                placeholder=default_stream,
             )
             start_url_stream = st.toggle("▶️ Conectar y Analizar Stream del Teléfono", value=False)
             url_frame_placeholder = st.empty()
@@ -571,38 +574,57 @@ elif source_type == SOURCE_PHONE:
                     st.caption("Si ves el video de tu teléfono aquí abajo, tu enlace VDO.Ninja funciona bien y el bloqueo estaba en OBS:")
                     st.components.v1.iframe(fixed_vdo_url, height=340, scrolling=False)
 
-            c_vdo1, c_vdo2 = st.columns([1, 1])
-            with c_vdo1:
-                if st.button("🔍 Escanear en qué índice está OBS Virtual Camera", use_container_width=True):
-                    scanned = probe_available_cameras(max_index=6)
-                    if scanned:
-                        st.session_state.detected_cameras = scanned
-                        for sc in scanned:
-                            st.write(f"• {sc['label']}")
-                    else:
-                        st.warning("No se detectaron cámaras abiertas.")
-            with c_vdo2:
-                obs_cam_idx = st.number_input(
-                    "2️⃣ Índice de OBS Virtual Camera en tu equipo:",
-                    min_value=0,
-                    max_value=6,
-                    value=1,
-                    step=1,
+            obs_bridge_url = ""
+            obs_cam_idx = 1
+            if in_docker:
+                st.info(
+                    "**Estás ejecutando la app dentro de Docker / Dokploy (Linux).** "
+                    "Los contenedores Linux no ven directamente la Cámara Virtual de OBS de Windows.\n\n"
+                    "**Solución en 2 pasos:**\n"
+                    "1. En tu PC Windows ejecuta `iniciar_puente_obs_docker.bat` (o `python puente_obs_docker.py`) con OBS Virtual Camera activa.\n"
+                    "2. Confirma abajo la URL que imprime el puente (por defecto `http://172.26.128.1:8090/video`) y activa el interruptor."
                 )
+                obs_bridge_url = st.text_input(
+                    "2️⃣ URL del Puente OBS/VDO.Ninja → Docker (MJPEG):",
+                    value="http://172.26.128.1:8090/video",
+                    placeholder="http://172.26.128.1:8090/video",
+                )
+            else:
+                c_vdo1, c_vdo2 = st.columns([1, 1])
+                with c_vdo1:
+                    if st.button("🔍 Escanear en qué índice está OBS Virtual Camera", width="stretch"):
+                        scanned = probe_available_cameras(max_index=6)
+                        if scanned:
+                            st.session_state.detected_cameras = scanned
+                            for sc in scanned:
+                                st.write(f"• {sc['label']}")
+                        else:
+                            st.warning("No se detectaron cámaras abiertas.")
+                with c_vdo2:
+                    obs_cam_idx = st.number_input(
+                        "2️⃣ Índice de OBS Virtual Camera en tu equipo:",
+                        min_value=0,
+                        max_value=6,
+                        value=1,
+                        step=1,
+                    )
 
-            with st.expander("🛠️ ¿No se ve en OBS o en Python? Solución en 3 pasos", expanded=True):
+            with st.expander("🛠️ ¿No se ve en OBS o en Python? Solución en 3 pasos", expanded=not in_docker):
                 st.markdown(
                     """
                     1. **Pega el enlace optimizado en OBS:** En tu fuente **Navegador (Browser Source)** de OBS, usa el enlace de arriba que termina en **`&cleanoutput&autostart`** y define ancho `1280` y alto `720`.
                     2. **Si en OBS se ve la pantalla negra:**
                        - En las propiedades de la fuente **Navegador** en OBS, baja y marca **"Actualizar el navegador cuando la escena se active"**.
-                       - Haz clic derecho sobre la fuente **Navegador** en OBS $\rightarrow$ **Interactuar (Interact)** y dale clic al centro por si el navegador espera confirmación de reproducción.
-                       - Si sigue negro, ve en OBS a **Archivo $\rightarrow$ Ajustes $\rightarrow$ Avanzado $\rightarrow$ Fuentes** y **desmarca** *"Habilitar la aceleración por hardware en el navegador"*, luego reinicia OBS.
-                    3. **Activa la Cámara Virtual en OBS:** Haz clic en **"Iniciar cámara virtual"** (*Start Virtual Camera*) en OBS, presiona el botón **🔍 Escanear** de arriba para ver cuál índice dice `1280x720 — ✅ Con Señal de Video`, pon ese número y activa el botón de abajo:
+                       - Haz clic derecho sobre la fuente **Navegador** en OBS -> **Interactuar (Interact)** y dale clic al centro por si el navegador espera confirmación de reproducción.
+                       - Si sigue negro, ve en OBS a **Archivo -> Ajustes -> Avanzado -> Fuentes** y **desmarca** *"Habilitar la aceleración por hardware en el navegador"*, luego reinicia OBS.
+                    3. **Activa la Cámara Virtual en OBS:** Haz clic en **"Iniciar cámara virtual"** (*Start Virtual Camera*) en OBS. Si corres en Docker/Dokploy, abre `iniciar_puente_obs_docker.bat` en Windows y usa su URL MJPEG.
                     """
                 )
 
-            start_vdo_obs = st.toggle("▶️ Procesar VDO.Ninja vía OBS Virtual Camera", value=False)
+            start_vdo_obs = st.toggle(
+                "▶️ Procesar VDO.Ninja vía Puente OBS → Docker" if in_docker else "▶️ Procesar VDO.Ninja vía OBS Virtual Camera",
+                value=False,
+            )
             vdo_frame_placeholder = st.empty()
 
         with phone_method[2]:
@@ -619,7 +641,7 @@ elif source_type == SOURCE_PHONE:
             with col_video:
                 st.warning(
                     "Detectamos un enlace de **VDO.Ninja** (WebRTC). "
-                    "Usa la segunda pestaña **🌐 Enlace VDO.Ninja** para enlazarlo con OBS Virtual Camera."
+                    "Usa la segunda pestaña **🌐 Enlace VDO.Ninja** para enlazarlo con OBS Virtual Camera o el puente Docker."
                 )
         else:
             normalized_url = normalize_phone_stream_url(stream_url)
@@ -629,7 +651,7 @@ elif source_type == SOURCE_PHONE:
                 with col_video:
                     st.error(
                         f"No se pudo conectar al vínculo `{normalized_url}`. "
-                        "Verifica que tu teléfono y la PC/Raspberry Pi estén en la misma red Wi-Fi."
+                        "Si usas `puente_obs_docker.py` en Windows, verifica que esté corriendo y que el Firewall de Windows permita el puerto 8090."
                     )
             else:
                 while start_url_stream:
@@ -644,7 +666,7 @@ elif source_type == SOURCE_PHONE:
                     url_frame_placeholder.image(
                         cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB),
                         caption=f"Stream Móvil ({normalized_url}) | Latencia: {latency_ms:.1f} ms",
-                        use_container_width=True,
+                        width="stretch",
                     )
                     render_telemetry_panel(telemetry_placeholder, payload, detections)
                     time.sleep(0.01)
@@ -652,13 +674,24 @@ elif source_type == SOURCE_PHONE:
 
     elif start_vdo_obs:
         detector.use_stabilizer = True
-        cap = open_video_source(int(obs_cam_idx), allow_fallback_index=False, source_kind="obs")
+        if in_docker:
+            bridge_target = normalize_phone_stream_url(obs_bridge_url)
+            cap = open_video_source(bridge_target)
+        else:
+            bridge_target = f"OBS índice {obs_cam_idx}"
+            cap = open_video_source(int(obs_cam_idx), allow_fallback_index=False, source_kind="obs")
         if not cap.isOpened():
             with col_video:
-                st.error(
-                    f"No se pudo abrir OBS Virtual Camera en el índice {obs_cam_idx}. "
-                    "Verifica que 'Iniciar Cámara Virtual' esté activo en OBS."
-                )
+                if in_docker:
+                    st.error(
+                        f"No se pudo conectar al puente `{bridge_target}`. "
+                        "Asegúrate de tener abierto `iniciar_puente_obs_docker.bat` en Windows y de haber permitido el puerto 8090 en el Firewall de Windows."
+                    )
+                else:
+                    st.error(
+                        f"No se pudo abrir OBS Virtual Camera en el índice {obs_cam_idx}. "
+                        "Verifica que 'Iniciar Cámara Virtual' esté activo en OBS."
+                    )
         else:
             while start_vdo_obs:
                 ok, frame = cap.read()
@@ -669,8 +702,8 @@ elif source_type == SOURCE_PHONE:
                 annotated = draw_hud(frame, detections, latency_ms, show_legend=True)
                 vdo_frame_placeholder.image(
                     cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB),
-                    caption=f"VDO.Ninja ({vdo_url or 'OBS Virtual Cam'}) | Latencia: {latency_ms:.1f} ms",
-                    use_container_width=True,
+                    caption=f"VDO.Ninja ({bridge_target}) | Latencia: {latency_ms:.1f} ms",
+                    width="stretch",
                 )
                 render_telemetry_panel(telemetry_placeholder, payload, detections)
                 time.sleep(0.01)
@@ -684,7 +717,7 @@ elif source_type == SOURCE_PHONE:
         payload = telemetry.record_frame_event(detections, latency_ms)
         annotated = draw_hud(frame, detections, latency_ms, show_legend=True)
         with col_video:
-            st.image(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB), use_container_width=True)
+            st.image(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB), width="stretch")
         render_telemetry_panel(telemetry_placeholder, payload, detections)
 
 
