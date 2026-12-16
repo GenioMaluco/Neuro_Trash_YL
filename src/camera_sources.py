@@ -10,7 +10,10 @@ Las fuentes USB y OBS se catalogan por separado para no mezclarlas.
 """
 
 import ctypes
-from ctypes import wintypes
+try:
+    from ctypes import wintypes
+except (ImportError, ValueError):
+    wintypes = None
 import os
 import platform
 import subprocess
