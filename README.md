@@ -104,6 +104,9 @@ pip install -r requirements.txt
 streamlit run app_web.py
 ```
 
+### Despliegue en Dockploy
+Selecciona el repositorio y despliega usando el `Dockerfile` de la raíz. Configura el puerto del servicio en **8501**; la aplicación también respeta la variable de entorno `PORT` si la plataforma la define.
+
 La barra lateral permite elegir el motor (`world_hybrid` = máxima precisión, `fast_hybrid` = más rápido en Raspberry Pi) y tres umbrales:
 
 | Control | Qué hace |
