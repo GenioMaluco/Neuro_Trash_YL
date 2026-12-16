@@ -32,7 +32,12 @@ os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")
 import cv2
 import numpy as np
 
-from src.camera_sources import list_camera_catalog, open_video_source
+from src.camera_sources import (
+    get_directshow_camera_names,
+    is_virtual_device_name,
+    list_camera_catalog,
+    open_video_source,
+)
 
 
 class LatestFrameBuffer:
@@ -91,12 +96,15 @@ def make_handler(buffer: LatestFrameBuffer, source_label: str, fps_limit: float)
             if path in ("/", "/index.html"):
                 _, _, (w, h) = buffer.get()
                 html = f"""<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Puente OBS -> Docker (Neuro_Trash_YL)</title>
+<html lang="es"><head><meta charset="utf-8"><title>Puente OBS Virtual Camera -> Docker (Neuro_Trash_YL)</title>
 <style>body{{background:#070b13;color:#e2e8f0;font-family:Segoe UI,sans-serif;text-align:center;padding:20px}}
-img{{max-width:92vw;max-height:75vh;border:2px solid #00f5ff;border-radius:10px}}</style></head>
-<body><h2>Puente OBS / VDO.Ninja → Docker activo</h2>
-<p>Fuente: <b>{source_label}</b> ({w}x{h}) · Stream MJPEG: <code>/video</code></p>
-<img src="/video" alt="Stream OBS" /></body></html>"""
+img{{max-width:92vw;max-height:70vh;border:2px solid #00f5ff;border-radius:10px}}
+.tip{{max-width:760px;margin:14px auto 0;padding:12px 16px;background:#101726;border:1px solid rgba(0,245,255,0.3);border-radius:10px;font-size:13px;text-align:left;color:#cbd5e1}}</style></head>
+<body><h2>Puente OBS Virtual Camera (VDO.Ninja) → Docker activo</h2>
+<p>Dispositivo capturado: <b>{source_label}</b> ({w}x{h}) · Stream MJPEG: <code>/video</code></p>
+<img src="/video" alt="Stream OBS Virtual Camera" />
+<div class="tip"><b>Importante en OBS Studio:</b> Este puente lee exclusivamente la <b>OBS Virtual Camera</b> (nunca la ventana del escritorio). Si ves tu escritorio dentro del video, en la escena de OBS desactiva <i>Captura de pantalla</i> y deja visible solo tu fuente <i>Navegador</i> con:<br/><code>https://vdo.ninja/?view=9MVEGaM&amp;cleanoutput&amp;autostart</code></div>
+</body></html>"""
                 data = html.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -145,10 +153,26 @@ img{{max-width:92vw;max-height:75vh;border:2px solid #00f5ff;border-radius:10px}
 def pick_source(requested_source: Optional[str], kind: str) -> Tuple[object, str]:
     if requested_source is not None:
         src: object = int(requested_source) if requested_source.isdigit() else requested_source
-        return src, f"Fuente manual ({src})"
+        return src, f"Cámara manual DirectShow índice {src}"
+
+    # 1. Buscar directamente por nombre real DirectShow (ej. 'OBS Virtual Camera'),
+    #    NUNCA abrir captura de ventana/pantalla de OBS (obs_window).
+    dshow_names = get_directshow_camera_names()
+    if dshow_names:
+        print("  Cámaras DirectShow encontradas en Windows:")
+        for idx, name in enumerate(dshow_names):
+            print(f"    [{idx}] {name}")
+        for idx, name in enumerate(dshow_names):
+            if kind == "obs" and is_virtual_device_name(name):
+                return idx, f"{name} (DirectShow índice {idx})"
+            if kind == "usb" and not is_virtual_device_name(name):
+                return idx, f"{name} (USB DirectShow índice {idx})"
 
     catalog = list_camera_catalog(max_index=6)
-    candidates = catalog.get(kind, [])
+    candidates = [
+        c for c in catalog.get(kind, [])
+        if not str(c.get("index", "")).startswith("obs_window:")
+    ]
     if candidates:
         chosen = candidates[0]
         return chosen["index"], str(chosen["label"])

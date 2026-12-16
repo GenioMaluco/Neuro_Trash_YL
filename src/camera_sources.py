@@ -262,6 +262,35 @@ def get_windows_video_device_names() -> List[str]:
     return names
 
 
+def get_directshow_camera_names() -> List[str]:
+    """
+    Lee los nombres reales de dispositivos DirectShow (en el orden de Windows)
+    para distinguir 'OBS Virtual Camera' de webcams USB incluso cuando OBS tiene
+    video real activo (VDO.Ninja) y no el logo azul de espera.
+    """
+    if platform.system() != "Windows":
+        return []
+    names: List[str] = []
+    try:
+        import winreg
+
+        clsid_path = r"SOFTWARE\Classes\CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance"
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, clsid_path) as key:
+            count = winreg.QueryInfoKey(key)[0]
+            for i in range(count):
+                sub_name = winreg.EnumKey(key, i)
+                try:
+                    with winreg.OpenKey(key, sub_name) as sub:
+                        friendly, _ = winreg.QueryValueEx(sub, "FriendlyName")
+                        if friendly:
+                            names.append(str(friendly).strip())
+                except OSError:
+                    continue
+    except Exception:
+        pass
+    return names
+
+
 def physical_usb_camera_names() -> List[str]:
     return [name for name in get_windows_video_device_names() if not is_virtual_device_name(name)]
 
@@ -318,11 +347,24 @@ def _try_open_camera_index(cam_idx: int) -> Optional[Tuple[cv2.VideoCapture, str
     return None
 
 
+def _index_device_name(cam_idx: int) -> str:
+    dshow = get_directshow_camera_names()
+    if 0 <= cam_idx < len(dshow):
+        return dshow[cam_idx]
+    return ""
+
+
 def _open_index_matching_kind(
     cam_idx: int,
     source_kind: str,
     obs_placeholder_only: bool = False,
 ) -> Optional[cv2.VideoCapture]:
+    dev_name = _index_device_name(cam_idx)
+    if source_kind == "usb" and dev_name and is_virtual_device_name(dev_name):
+        return None
+    if source_kind == "obs" and dev_name and not is_virtual_device_name(dev_name):
+        return None
+
     opened = _try_open_camera_index(cam_idx)
     if opened is None:
         return None
@@ -331,7 +373,7 @@ def _open_index_matching_kind(
     if not ok:
         cap.release()
         return None
-    is_obs_feed = looks_like_obs_placeholder(frame)
+    is_obs_feed = is_virtual_device_name(dev_name) or looks_like_obs_placeholder(frame)
     if source_kind == "usb" and is_obs_feed:
         cap.release()
         return None
@@ -342,13 +384,19 @@ def _open_index_matching_kind(
 
 
 def _open_first_kind_match(source_kind: str, skip_idx: Optional[int] = None, max_index: int = 6):
+    dshow = get_directshow_camera_names()
     for idx in range(max_index):
         if skip_idx is not None and idx == skip_idx:
             continue
+        dev_name = dshow[idx] if 0 <= idx < len(dshow) else ""
+        if source_kind == "obs" and dshow:
+            # Si conocemos la lista DirectShow, abrir únicamente el índice real de OBS Virtual Camera
+            if not is_virtual_device_name(dev_name):
+                continue
         cap = _open_index_matching_kind(
             idx,
             source_kind,
-            obs_placeholder_only=(source_kind == "obs"),
+            obs_placeholder_only=(source_kind == "obs" and not is_virtual_device_name(dev_name)),
         )
         if cap is not None:
             return cap
@@ -362,16 +410,14 @@ def open_video_source(
 ):
     """
     Abre exactamente la fuente pedida.
-    `source_kind='usb'` nunca cae a OBS. `source_kind='obs'` nunca abre una webcam USB.
+    `source_kind='usb'` nunca cae a OBS. `source_kind='obs'` prioriza siempre
+    la Cámara Virtual real de OBS (DirectShow) y no la proyección de ventana.
     """
     if isinstance(source, str) and source.startswith("obs_window:"):
         hwnd = int(source.split(":", 1)[1])
         return Win32WindowCapture(hwnd=hwnd)
 
     if isinstance(source, str) and source == "obs_auto":
-        obs_wins = list_obs_and_vdo_windows()
-        if obs_wins:
-            return Win32WindowCapture(hwnd=int(obs_wins[0]["hwnd"]), title=str(obs_wins[0]["title"]))
         cap = _open_first_kind_match("obs")
         return cap if cap is not None else ClosedCapture()
 
@@ -446,8 +492,9 @@ def _camera_entry(
 
 
 def probe_available_cameras(max_index: int = 6) -> List[Dict[str, Union[int, str, bool]]]:
-    """Escanea índices OpenCV y los clasifica como USB u OBS."""
+    """Escanea índices OpenCV y los clasifica como USB u OBS usando DirectShow."""
     available: List[Dict[str, Union[int, str, bool]]] = []
+    dshow_names = get_directshow_camera_names()
     for idx in range(max_index):
         opened = _try_open_camera_index(idx)
         if opened is None:
@@ -455,24 +502,11 @@ def probe_available_cameras(max_index: int = 6) -> List[Dict[str, Union[int, str
         cap, b_name = opened
         ok, frame = _read_usable_frame(cap)
         if ok and frame is not None:
-            kind = "obs" if looks_like_obs_placeholder(frame) else "usb"
-            available.append(_camera_entry(idx, b_name, frame, kind))
+            dev_name = dshow_names[idx] if 0 <= idx < len(dshow_names) else ""
+            is_obs = is_virtual_device_name(dev_name) or looks_like_obs_placeholder(frame)
+            kind = "obs" if is_obs else "usb"
+            available.append(_camera_entry(idx, b_name, frame, kind, device_name=dev_name))
         cap.release()
-
-    for win in list_obs_and_vdo_windows():
-        available.append(
-            {
-                "index": f"obs_window:{win['hwnd']}",
-                "kind": "obs",
-                "backend": "Win32-Direct",
-                "resolution": "Ventana",
-                "is_black": False,
-                "is_placeholder": False,
-                "brightness": 100.0,
-                "device_name": str(win["title"]),
-                "label": f"Ventana OBS: {str(win['title'])[:45]}",
-            }
-        )
     return available
 
 
